@@ -1,0 +1,10 @@
+# Smoke test: no nano firmware needed. The nano7 machine falls back to its loop
+# stub bootrom, so the guest never draws -- but this still exercises the whole
+# app path: QEMU runs on armv7 iOS, TCG/TCI executes, VNC binds on loopback,
+# the RFB client connects and decodes 240x432 frames.
+-M
+nano7,entry=0x09e00000,cpsr=0xd3,screens-dir=$DOC/nano/screens,state-dir=$DOC/nano/state
+-vnc
+127.0.0.1:0
+-display
+none

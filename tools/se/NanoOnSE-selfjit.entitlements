@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- A9 TrollStore: split W^X without a debugger. Harmless on A12+ TrollStore. -->
+	<key>dynamic-codesigning</key>
+	<true/>
+	<!-- StikDebug / debug attach. Also required if TrollStore "Open with JIT" is used. -->
+	<key>get-task-allow</key>
+	<true/>
+	<!-- Self-JIT helper: posix_spawn of this binary. Sandboxed TrollStore apps cannot spawn. -->
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<!-- Helper ptrace-attaches to the app so XNU sets CS_DEBUGGED. -->
+	<key>task_for_pid-allow</key>
+	<true/>
+	<key>com.apple.private.cs.debugger</key>
+	<true/>
+</dict>
+</plist>

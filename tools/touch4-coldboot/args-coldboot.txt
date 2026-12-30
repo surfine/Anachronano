@@ -1,0 +1,9 @@
+# NanoOnTouch4.app, cold-boot mode: power-on reset with the synthesized NAND
+-M
+nano7,bootrom=/var/mobile/nanoontouch4/pixo-coldboot/vrom_skip2.bin,nand-miss=blank,nand-store=/var/mobile/nanoontouch4/pixo-coldboot/nand.n7pg
+-accel
+tcg,thread=single,tb-size=8
+-vnc
+127.0.0.1:0
+-display
+none

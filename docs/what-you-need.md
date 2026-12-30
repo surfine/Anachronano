@@ -1,0 +1,79 @@
+[Back to Anachronano](../README.md)
+
+English | [简体中文](what-you-need.zh-CN.md)
+
+# What you need & DFU guide
+
+Anachronano includes no Apple firmware. Because Apple encrypts iPod nano firmware with a hardware key built into each chip, you connect your own iPod nano to your Mac once so `./anachronano setup` can read its 64 KiB boot ROM and decrypt Apple's official firmware. This process is read-only and leaves your iPod's music and settings untouched.
+
+## Before you start
+
+1. Download [wInd3x](https://github.com/freemyipod/wInd3x) and place the binary at `build/tools/wInd3x` (or anywhere on your `PATH`).
+2. Prepare the right USB cable and plug it directly into your Mac (skip USB hubs):
+   - iPod nano 6G: standard 30-pin to USB cable.
+   - iPod nano 7G: **USB-A to Lightning** cable (use a USB-C to USB-A adapter on USB-C Macs). USB-C to Lightning cables do not enter DFU mode on nano 7G.
+
+## Guided setup (recommended)
+
+Run one command and follow the prompts:
+
+```sh
+./anachronano setup
+```
+
+The wizard asks which iPod nano you have, downloads Apple's official IPSW, waits for DFU mode over USB, pauses macOS Finder helpers so they do not interrupt the transfer, runs each decryption step automatically (saving progress if interrupted), and builds a verified boot folder.
+
+- iPod nano 6G requires 3 DFU entries (total time about 15 minutes).
+- iPod nano 7G requires 4 DFU entries (total time about 20 minutes).
+
+If anything is interrupted, run `./anachronano setup` again. Completed steps are skipped and partial decryption resumes automatically.
+
+## How to enter DFU mode
+
+DFU (Device Firmware Update) is a low-level recovery state built into every iPod. While in DFU mode, the iPod's screen stays completely black.
+
+### iPod nano 6G (square touch screen)
+
+1. Plug your iPod nano 6G directly into your Mac.
+2. Press and hold **Sleep/Wake** (top right) and **Volume Down** (the right half of the volume rocker on the top left) together.
+3. Keep holding both buttons as the screen turns black, shows the Apple logo, and then turns black a **second time**.
+4. Wait 1 second after the second black screen, then release both buttons.
+
+### iPod nano 7G (tall touch screen with Home button)
+
+1. Plug your iPod nano 7G directly into your Mac with a USB-A to Lightning cable.
+2. Press and hold **Sleep/Wake** (top edge) and **Home** (the round button below the screen) together.
+3. Keep holding both buttons as the screen turns black, shows the Apple logo, and then turns black a **second time**.
+4. Wait 1 second after the second black screen, then release both buttons.
+
+### How to know it worked
+
+- The iPod screen stays completely black.
+- `./anachronano setup` prints `[OK] Detected iPod ... in DFU mode!` within a second.
+- If the Apple logo stays on screen, or a "Connect to iTunes" icon appears (Recovery Mode), you released too early or too late. Hold the same two buttons again from step 2.
+
+## How to exit DFU mode
+
+When setup finishes, unplug your iPod (or leave it plugged in) and hold the same two buttons (nano 6G: **Sleep/Wake + Volume Down**; nano 7G: **Sleep/Wake + Home**) for 8–10 seconds until the Apple logo appears, then release. Your iPod boots normally.
+
+## Where the finished files go
+
+| Target | What to do |
+| --- | --- |
+| macOS | Run `./anachronano build macos && ./anachronano run --model nano6` (or `nano7`). |
+| iPhone (nano 6G) | Copy `build/firmware/nano6/out/` to Files › Nano › `nano6`. |
+| iPhone (nano 7G) | Copy `build/firmware/nano7/out/` to Files › Nano › `nano`. |
+
+## Manual build (if you already have decrypted `.dec` files)
+
+```sh
+# iPod nano 6G
+./anachronano firmware build --model nano6 \
+  --ipsw auto --bootrom /path/to/n6g_bootrom.bin --decrypted /path/to/dec --pack
+
+# iPod nano 7G (optional: add --apps-dir /path/to/apps)
+./anachronano firmware build --model nano7 \
+  --ipsw auto --bootrom /path/to/n7g_bootrom.bin --decrypted /path/to/dec
+```
+
+Without a physical iPod nano to dump the boot ROM and decrypt the IPSW, Anachronano cannot boot.

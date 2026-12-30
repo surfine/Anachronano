@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host-tests:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check forbidden files and personal paths
+        run: |
+          set -e
+          BAD=$(find . -maxdepth 4 \( \
+            -name '*.bin' -o -name '*.dec' -o -name '*.n7pg' -o -name '*.n6pg' \
+            -o -name '*.n6nz' -o -name '*.ipsw' -o -name '*.tipa' -o -name '*.ipa' \
+            -o -name '*.mobileprovision' -o -name '*.p12' -o -name '.DS_Store' \
+          \) -not -path './.git/*')
+          if [ -n "$BAD" ]; then
+            echo "Forbidden binary/firmware files detected:"
+            echo "$BAD"
+            exit 1
+          fi
+
+      - name: Run host unit tests and syntax checks
+        run: ./anachronano test

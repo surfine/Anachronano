@@ -1,0 +1,152 @@
+--- a/accel/tcg/cpu-exec.c
++++ b/accel/tcg/cpu-exec.c
+@@ -405,6 +405,12 @@
+  * If found, return the code pointer.  If not found, return
+  * the tcg epilogue so that we return into cpu_tb_exec.
+  */
++/* nano7 native execution (hw/arm/nano7_nrun.c); NULL when it is off */
++bool (*nano7_nrun_try_hook)(CPUState *cpu);
++bool (*nano7_nrun_pc_hook)(CPUState *cpu, uint64_t pc);
++void (*nano7_nrun_tbgen_hook)(void *host_pc, uint64_t ram_addr);
++void (*nano7_nrun_kick_hook)(CPUState *cpu);
++
+ const void *HELPER(lookup_tb_ptr)(CPUArchState *env)
+ {
+     CPUState *cpu = env_cpu(env);
+@@ -418,6 +424,11 @@
+     cflags = curr_cflags(cpu);
+     if (check_for_breakpoints(cpu, pc, &cflags)) {
+         cpu_loop_exit(cpu);
++    }
++
++    /* natively executable: leave the TB chain, the main loop takes it */
++    if (nano7_nrun_pc_hook && nano7_nrun_pc_hook(cpu, pc)) {
++        return tcg_code_gen_epilogue;
+     }
+ 
+     tb = tb_lookup(cpu, pc, cs_base, flags, cflags);
+@@ -976,6 +987,13 @@
+             vaddr pc;
+             uint64_t cs_base;
+             uint32_t flags, cflags;
++
++            /* run natively as far as possible; true = state advanced */
++            if (nano7_nrun_try_hook && cpu->cflags_next_tb == -1 &&
++                nano7_nrun_try_hook(cpu)) {
++                last_tb = NULL;
++                continue;
++            }
+ 
+             cpu_get_tb_cpu_state(cpu_env(cpu), &pc, &cs_base, &flags);
+ 
+--- a/accel/tcg/translate-all.c
++++ b/accel/tcg/translate-all.c
+@@ -301,6 +301,12 @@
+     qemu_thread_jit_write();
+ 
+     phys_pc = get_page_addr_code_hostp(env, pc, &host_pc);
++    {
++        extern void (*nano7_nrun_tbgen_hook)(void *host_pc, uint64_t ram_addr);
++        if (nano7_nrun_tbgen_hook && phys_pc != -1 && host_pc) {
++            nano7_nrun_tbgen_hook(host_pc, phys_pc);
++        }
++    }
+ 
+     if (phys_pc == -1) {
+         /* Generate a one-shot TB with 1 insn in it */
+--- a/hw/core/cpu-common.c
++++ b/hw/core/cpu-common.c
+@@ -87,6 +87,12 @@
+     /* Ensure cpu_exec will see the exit request after TCG has exited.  */
+     smp_wmb();
+     qatomic_set(&cpu->neg.icount_decr.u16.high, -1);
++    {
++        extern void (*nano7_nrun_kick_hook)(CPUState *cpu);
++        if (nano7_nrun_kick_hook) {
++            nano7_nrun_kick_hook(cpu);
++        }
++    }
+ }
+ 
+ static int cpu_common_gdb_read_register(CPUState *cpu, GByteArray *buf, int reg)
+--- a/system/main.c
++++ b/system/main.c
+@@ -42,8 +42,11 @@
+ 
+ int (*qemu_main)(void) = qemu_default_main;
+ 
++void nano7_nrun_early_init(void);
++
+ int main(int argc, char **argv)
+ {
++    nano7_nrun_early_init();    /* before anything takes the addresses */
+     qemu_init(argc, argv);
+     return qemu_main();
+ }
+--- a/hw/arm/nano7.c
++++ b/hw/arm/nano7.c
+@@ -64,6 +64,7 @@
+ #include "nano7_spicmd.h"
+ #include "nano7_aes.h"
+ #include "nano7_pke.h"
++#include "nano7_nrun.h"
+ #include "nano7_pl080.h"
+ #include "nano7_btuart.h"
+ 
+@@ -406,11 +407,25 @@
+     fflush(stderr);
+     timer_mod(s->pc_timer,
+               qemu_clock_get_ms(QEMU_CLOCK_HOST) + s->pcsample_ms);
++}
++
++/* RAM at its guest address when native execution is on */
++static void nano7_init_ram(MemoryRegion *mr, const char *name, uint32_t base,
++                           uint32_t size)
++{
++    void *p = nano7_nrun_ram(base, size);
++
++    if (p) {
++        memory_region_init_ram_ptr(mr, NULL, name, size, p);
++    } else {
++        memory_region_init_ram(mr, NULL, name, size, &error_fatal);
++    }
+ }
+ 
+ static void nano7_load_vrom(Nano7MachineState *s)
+ {
+-    uint8_t *buf = g_malloc(NANO7_VROM_SIZE);
++    uint8_t *buf = nano7_nrun_ram(NANO7_VROM_BASE, NANO7_VROM_SIZE) ?:
++                   g_malloc(NANO7_VROM_SIZE);
+     int i;
+ 
+     /* Default: whole VROM is an infinite-loop stub (smoke-test friendly). */
+@@ -989,8 +1004,7 @@
+                           &nano7_nandc, "nano7.nandc", 0x100);
+     memory_region_add_subregion(get_system_memory(), 0x38000000,
+                                 &nano7_nandc.iomem);
+-    memory_region_init_ram(&s->dram, NULL, "nano7.dram",
+-                           NANO7_DRAM_SIZE, &error_fatal);
++    nano7_init_ram(&s->dram, "nano7.dram", NANO7_DRAM_BASE, NANO7_DRAM_SIZE);
+     memory_region_add_subregion(get_system_memory(), NANO7_DRAM_BASE,
+                                 &s->dram);
+ 
+@@ -1039,8 +1053,8 @@
+                                     NANO7_IRAM_BASE + NANO7_IRAM_VEC_SIZE,
+                                     &s->iram);
+     } else {
+-        memory_region_init_ram(&s->iram, NULL, "nano7.iram",
+-                               NANO7_IRAM_SIZE, &error_fatal);
++        nano7_init_ram(&s->iram, "nano7.iram", NANO7_IRAM_BASE,
++                       NANO7_IRAM_SIZE);
+         memory_region_add_subregion(get_system_memory(), NANO7_IRAM_BASE,
+                                     &s->iram);
+     }
+--- a/hw/arm/meson.build
++++ b/hw/arm/meson.build
+@@ -71,5 +71,5 @@
+ system_ss.add(when: 'CONFIG_RASPI', if_true: files('bcm2835_peripherals.c'))
+ system_ss.add(when: 'CONFIG_TOSA', if_true: files('tosa.c'))
+ 
+-arm_ss.add(when: 'CONFIG_NANO7', if_true: files('nano7.c', 'nano7_unimpl.c', 'nano7_regfile.c', 'nano7_fmc.c', 'nano7_diskfs.c', 'nano7_vic.c', 'nano7_timer.c', 'nano7_spicmd.c', 'nano7_torn.c', 'nano7_disp.c', 'nano7_gpio.c', 'nano7_i2c.c', 'nano7_pmu.c', 'nano7_lcd.c', 'nano7_touch.c', 'nano7_ui.c', 'nano7_clock.c', 'nano7_dma.c', 'nano7_codec.c', 'nano7_i2s.c', 'nano7_adsp.c', 'nano7_mbx.c', 'nano7_mbxr.c', 'nano7_aes.c', 'nano7_pke.c', 'nano7_pl080.c', 'nano7_btuart.c', 'nano7_hud.c', 'nano7_power.c', 'nano7_iosglue.c', 'nano7_accel.c', 'nano7_skin.c'))
++arm_ss.add(when: 'CONFIG_NANO7', if_true: files('nano7.c', 'nano7_unimpl.c', 'nano7_regfile.c', 'nano7_fmc.c', 'nano7_diskfs.c', 'nano7_vic.c', 'nano7_timer.c', 'nano7_spicmd.c', 'nano7_torn.c', 'nano7_disp.c', 'nano7_gpio.c', 'nano7_i2c.c', 'nano7_pmu.c', 'nano7_lcd.c', 'nano7_touch.c', 'nano7_ui.c', 'nano7_clock.c', 'nano7_dma.c', 'nano7_codec.c', 'nano7_i2s.c', 'nano7_adsp.c', 'nano7_mbx.c', 'nano7_mbxr.c', 'nano7_aes.c', 'nano7_pke.c', 'nano7_pl080.c', 'nano7_btuart.c', 'nano7_hud.c', 'nano7_power.c', 'nano7_iosglue.c', 'nano7_accel.c', 'nano7_skin.c', 'nano7_nrun.c'))
+ hw_arch += {'arm': arm_ss}
