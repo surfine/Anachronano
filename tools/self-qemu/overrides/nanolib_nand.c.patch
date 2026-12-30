@@ -1,0 +1,11 @@
+--- nanolib_nand.c
++++ nanolib_nand.c
+@@ -589,7 +589,7 @@
+         sprintf(full, "%s/%s", path, de->d_name);
+         if (strchr(de->d_name, '/')) {
+             rc = fail(e, "%s: bad file name", path);
+-        } else if (lstat(full, &st) < 0) {
++        } else if (stat(full, &st) < 0) {
+             rc = fail(e, "cannot read %s: %s", full, strerror(errno));
+         } else {
+             int is_dir = S_ISDIR(st.st_mode);

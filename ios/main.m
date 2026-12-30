@@ -784,8 +784,6 @@ static UIImage *glyph(int kind, CGFloat alpha)
             handler:^(UIAlertAction *a){ (void)a; nano_modern_photos_import(self); }]];
         [menu addAction:[UIAlertAction actionWithTitle:@"匯出錄音與運動紀錄" style:UIAlertActionStyleDefault
             handler:^(UIAlertAction *a){ (void)a; nano_modern_rec_menu(self, _airpods); }]];
-        [menu addAction:[UIAlertAction actionWithTitle:@"虛擬 iPod 檔案與生態管理" style:UIAlertActionStyleDefault
-            handler:^(UIAlertAction *a){ (void)a; nano_vpod_present(self, docPath(@"nano6"), YES, _airpods); }]];
         [menu addAction:[UIAlertAction actionWithTitle:@"iOS 系統連動狀態" style:UIAlertActionStyleDefault
             handler:^(UIAlertAction *a){
                 (void)a;
@@ -824,8 +822,6 @@ static UIImage *glyph(int kind, CGFloat alpha)
             handler:^(UIAlertAction *a){ (void)a; nano_modern_rec_menu(self, _airpods); }]];
         [menu addAction:[UIAlertAction actionWithTitle:@"計時器與設定" style:UIAlertActionStyleDefault
             handler:^(UIAlertAction *a){ (void)a; nano_modern_clock_present(self); }]];
-        [menu addAction:[UIAlertAction actionWithTitle:@"虛擬 iPod 檔案與生態管理" style:UIAlertActionStyleDefault
-            handler:^(UIAlertAction *a){ (void)a; nano_vpod_present(self, docPath(@"nano"), NO, _airpods); }]];
     }
     [menu addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
     menu.popoverPresentationController.sourceView = _airpods;

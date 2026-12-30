@@ -82,6 +82,7 @@
     [opts addObject:@"向右旋轉 90°"];
     [opts addObject:@"截圖"];
     [opts addObject:@"快照與重新開機"];
+    [opts addObject:@"檔案"];
     [self controlSheet:100 title:(six ? @"iPod nano 6" : @"iPod nano 7") options:opts];
 #else
     BOOL six = usingSix();
@@ -92,7 +93,9 @@
             @"向右旋轉 90°",
             @"截圖",
             @"快照與重新開機",
-            six ? @"磁碟與音樂" : nil, nil]];
+            six ? @"磁碟與音樂" : nil,
+            @"檔案",
+            nil]];
 #endif
 }
 
@@ -211,6 +214,8 @@
             else [self showAlert:@"截圖失敗" text:@"請等畫面出現後再試。"];
         } else if (slot == 4) {
             [self controlSheet:102 title:@"快照與系統" options:@[@"儲存快照", @"還原快照", @"重新開機"]];
+        } else if (slot == 5) {
+            nano_vpod_present(self, docPath(six ? @"nano6" : @"nano"), six, _controls);
         }
     } else if (tag == 101) {
         NSString *mode = (i == 1) ? @"disk" : (i == 2 ? @"diag" : @"osos");
@@ -285,6 +290,8 @@
         } else if (i == 5 && six) {
             [self controlSheet:105 title:@"nano 6 磁碟與音樂" options:[NSArray arrayWithObjects:
                 @"載入 Disk 資料夾", @"匯出磁碟檔案", @"切回原始磁碟", @"自選本機音樂", @"重建 iTunes 資料庫", @"生態與外掛狀態", nil]];
+        } else if ((six && i == 6) || (!six && i == 5)) {
+            nano_vpod_present(self, docPath(six ? @"nano6" : @"nano"), six, _controls);
         }
     } else if (tag == 105) {
         if (i == 5) {

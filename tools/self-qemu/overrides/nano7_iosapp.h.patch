@@ -1,0 +1,12 @@
+--- nano7_iosapp.h
++++ nano7_iosapp.h
+@@ -39,6 +39,9 @@
+     NANO_RELOAD_DISK = 6,
+     NANO_N6_REBOOT = 7,
+     NANO_N7_BOOT = 8,
++    /* 0: take NANO7_APPS again, 1: status, 2: restart the OS in place.
++     * 3: as 0 without starting iOS. Status: 1 working, 2 done, 3 waits for Home, 4 needs a restart. */
++    NANO_APPS = 9,
+ };
+ int nano_ios_control(int command, int value);
+ void nano_ios_quit(void);

@@ -1,0 +1,288 @@
+--- modern_video.m
++++ modern_video.m
+@@ -1,6 +1,7 @@
+ /* Materialize one user-selected movie in a new, immutable library generation. */
+ #import <Foundation/Foundation.h>
+ #import <AVFoundation/AVFoundation.h>
++#include <math.h>
+ #include <sqlite3.h>
+ #include "film.h"
+ #include "art.h"
+@@ -11,22 +12,27 @@
+     return sql && sqlite3_exec(db,sql,NULL,NULL,NULL)==SQLITE_OK;
+ }
+ 
+-/* Do not write into the preceding generation, which may back a running VM. */
++/* Do not write into the preceding generation, which may back a running VM.
++ * No name: take every added video out. */
+ static BOOL appendMovie(NSString *root, NSString *token, NSString *title, NSString *name)
+ {
+     NSFileManager *fm = NSFileManager.defaultManager;
+     NSString *gen = [root stringByAppendingPathComponent:[@"gen-" stringByAppendingString:token]];
+-    NSString *file = [gen stringByAppendingPathComponent:name];
+-    unsigned long long bytes = [fm attributesOfItemAtPath:file error:NULL].fileSize;
+-    Films films = {0};
+-    BOOL fits = bytes && bytes <= UINT32_MAX && film_fits(&films,file.fileSystemRepresentation) && !films.n;
+-    free(films.text);
+-    if (!fits) return NO;
+-    AVAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:file] options:nil];
+-    double sec = CMTimeGetSeconds(asset.duration);
+-    if (!isfinite(sec) || sec<0.01 || sec>INT_MAX/1000) return NO;
+-    AVAssetTrack *audio = [asset tracksWithMediaType:AVMediaTypeAudio].firstObject;
++    NSString *file = name ? [gen stringByAppendingPathComponent:name] : nil;
++    unsigned long long bytes = name ? [fm attributesOfItemAtPath:file error:NULL].fileSize : 0;
++    double sec = 0;
++    AVAssetTrack *audio = nil;
+     int channels = 0, rate = 0;
++    if (name) {
++        Films films = {0};
++        BOOL fits = bytes && bytes <= UINT32_MAX && film_fits(&films,file.fileSystemRepresentation) && !films.n;
++        free(films.text);
++        if (!fits) return NO;
++        AVAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:file] options:nil];
++        sec = CMTimeGetSeconds(asset.duration);
++        if (!isfinite(sec) || sec<0.01 || sec>INT_MAX/1000) return NO;
++        audio = [asset tracksWithMediaType:AVMediaTypeAudio].firstObject;
++    }
+     if (audio) {
+         CMAudioFormatDescriptionRef desc = (CMAudioFormatDescriptionRef)audio.formatDescriptions.firstObject;
+         const AudioStreamBasicDescription *asbd = desc ? CMAudioFormatDescriptionGetStreamBasicDescription(desc) : NULL;
+@@ -62,9 +68,10 @@
+                         ![[parts[1] stringByResolvingSymlinksInPath] hasPrefix:
+                           [[root stringByResolvingSymlinksInPath] stringByAppendingString:@"/gen-"]]) return NO;
+                     sources[leaf]=parts[1];
+-                } else [out appendFormat:@"%@\n",line];
++                } else if (name || ![parts[0] containsString:@" /iPod_Control/Music/F98/"]) [out appendFormat:@"%@\n",line];
+             }
+             if (sources.count && sources.count!=names.count) return NO;
++            if (!name && !sources.count) return NO;
+             if (!sources.count && [old containsString:@"/iPod_Control/Music/"]) return NO;
+             for (NSString *part in @[@"lists",@"art",@"base",@"memos"]) {
+                 NSString *source = [from stringByAppendingPathComponent:part];
+@@ -73,6 +80,7 @@
+             }
+             if (![fm copyItemAtPath:dest toPath:[gen stringByAppendingPathComponent:@"previous-manifest"] error:NULL]) return NO;
+         }
++        if (!name && !sources.count) return NO;
+         [out appendFormat:@"drop %@\n",lib];
+         sqlite3 *db = NULL;
+         for (unsigned i=0;i<names.count;i++) {
+@@ -115,7 +123,15 @@
+         sqlite3_int64 pid = 0;
+         arc4random_buf(&pid,sizeof(pid));
+         if (pid==0 || pid==-1) ok=NO;
+-        sql = sqlite3_mprintf(
++        sql = !name ? sqlite3_mprintf(
++            "create temp table mv as select item_pid pid from l.location where location like 'F98/%%';"
++            "delete from item where pid in mv;"
++            "delete from item_to_container where item_pid in mv;"
++            "delete from video_info where item_pid in mv;"
++            "delete from avformat_info where item_pid in mv;"
++            "delete from d.item_stats where item_pid in mv;"
++            "delete from l.location where item_pid in mv;"
++            "update track_size_calc set size=0 where pid=2;commit;") : sqlite3_mprintf(
+             "create temp table mv as select %lld pid,%Q name,%lld bytes,%d ms,1+coalesce(max(physical_order),0) n from item;"
+             "insert into item(pid,media_kind,is_movie,remember_bookmark,exclude_from_shuffle,total_time_ms,"
+             "title,sort_title,title_order,physical_order) select pid,2,1,1,1,ms,name,name,n*100,n from mv;"
+@@ -151,14 +167,183 @@
+             [out appendFormat:@"file %llu 0 %@/%@\t%@\n",size,lib,leaf,dbFile];
+             if ([leaf isEqual:@"Locations.itdb"]) [out appendFormat:@"sign %@/%@.cbk\t%@\n",lib,leaf,dbFile];
+         }
+-        [out appendFormat:@"file %llu 0 /iPod_Control/Music/F98/%@\t%@\nend\n",bytes,name,file];
++        if (name) [out appendFormat:@"file %llu 0 /iPod_Control/Music/F98/%@\t%@\n",bytes,name,file];
++        [out appendString:@"end\n"];
+         return [out writeToFile:dest atomically:YES encoding:NSUTF8StringEncoding error:NULL];
+     }
++}
++
++#import "nano_media_path.h"
++#import "../NanoExtras.h"
++
++int nano_extras_video_count(void)
++{
++    NSString *root = nano_resolve_media_dir(NO, NULL);
++    if (!root.length) return 0;
++    NSString *text = [NSString stringWithContentsOfFile:[root stringByAppendingPathComponent:@"manifest"]
++        encoding:NSUTF8StringEncoding error:NULL];
++    if (![text hasPrefix:@"N7MEDIA1 "]) return 0;
++    int n = 0;
++    for (NSString *line in [text componentsSeparatedByString:@"\n"]) {
++        if ([line isEqual:@"end"]) break;
++        if (![line hasPrefix:@"file "]) continue;
++        NSString *guest = [[line componentsSeparatedByString:@"\t"].firstObject
++            componentsSeparatedByString:@" "].lastObject;
++        if ([guest hasPrefix:@"/iPod_Control/Music/F98/"]) ++n;
++    }
++    return n;
++}
++
++int nano_extras_videos_remove(void)
++{
++    @autoreleasepool {
++        NSString *root = nano_resolve_media_dir(NO, NULL);
++        if (!root.length) return NANO_EX_FAIL;
++        NSString *uuid = [NSUUID.UUID.UUIDString stringByReplacingOccurrencesOfString:@"-" withString:@""].lowercaseString;
++        NSString *gen = [root stringByAppendingPathComponent:[@"gen-" stringByAppendingString:uuid]];
++        NSFileManager *fm = NSFileManager.defaultManager;
++        if (![fm createDirectoryAtPath:gen withIntermediateDirectories:YES attributes:nil error:NULL]) return NANO_EX_FAIL;
++        if (!appendMovie(root, uuid, nil, nil)) {
++            [fm removeItemAtPath:gen error:NULL];
++            return NANO_EX_FAIL;
++        }
++        dispatch_async(dispatch_get_main_queue(), ^{
++            [NSNotificationCenter.defaultCenter postNotificationName:@"NanoMediaPublished" object:nil];
++        });
++        return NANO_EX_OK;
++    }
++}
++
++static AVAssetExportSession *videoSession;
++static NSString *videoGen;
++static int videoStatus = NANO_VIDEO_IDLE;
++static int videoResult = NANO_EX_OK;
++static BOOL videoCancelled;
++
++static void videoFinish(int status, int result)
++{
++    if (status != NANO_VIDEO_OK && videoGen)
++        [NSFileManager.defaultManager removeItemAtPath:videoGen error:NULL];
++    [videoSession release];
++    videoSession = nil;
++    [videoGen release];
++    videoGen = nil;
++    videoResult = result;
++    videoStatus = status;
++    if (status == NANO_VIDEO_OK)
++        [NSNotificationCenter.defaultCenter postNotificationName:@"NanoMediaPublished" object:nil];
++}
++
++static void videoConvert(NSURL *url, NSString *title)
++{
++    NSString *root = nano_resolve_media_dir(NO, NULL);
++    if (!root) { videoFinish(NANO_VIDEO_FAIL, NANO_EX_FAIL); return; }
++    [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:NULL];
++    NSString *uuid = [NSUUID.UUID.UUIDString stringByReplacingOccurrencesOfString:@"-" withString:@""].lowercaseString;
++    NSString *name = [[uuid substringToIndex:16] stringByAppendingString:@".m4v"];
++    videoGen = [[root stringByAppendingPathComponent:[@"gen-" stringByAppendingString:uuid]] copy];
++    NSFileManager *fm = NSFileManager.defaultManager;
++    NSString *input = [videoGen stringByAppendingPathComponent:[@"input" stringByAppendingPathExtension:url.pathExtension ?: @"mov"]];
++    if (!url || ![fm createDirectoryAtPath:videoGen withIntermediateDirectories:YES attributes:nil error:NULL] ||
++        ![fm copyItemAtURL:url toURL:[NSURL fileURLWithPath:input] error:NULL]) {
++        videoFinish(NANO_VIDEO_FAIL, NANO_EX_FAIL); return;
++    }
++    AVAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:input] options:nil];
++    if (asset.hasProtectedContent || !asset.exportable) { videoFinish(NANO_VIDEO_FAIL, NANO_EX_FAIL); return; }
++    videoSession = [[AVAssetExportSession alloc] initWithAsset:asset presetName:AVAssetExportPreset640x480];
++    if (!videoSession || ![videoSession.supportedFileTypes containsObject:AVFileTypeAppleM4V]) {
++        videoFinish(NANO_VIDEO_FAIL, NANO_EX_FAIL); return;
++    }
++    AVAssetTrack *vtrack = [asset tracksWithMediaType:AVMediaTypeVideo].firstObject;
++    if (vtrack) {
++        CGAffineTransform tx = vtrack.preferredTransform;
++        CGRect transformed = CGRectApplyAffineTransform(
++            CGRectMake(0, 0, vtrack.naturalSize.width, vtrack.naturalSize.height), tx);
++        CGFloat dispW = fabs(transformed.size.width);
++        CGFloat dispH = fabs(transformed.size.height);
++        if (dispW > 0 && dispH > 0 && dispH > 480.0 && dispH > dispW) {
++            CGFloat scale = MIN(640.0 / dispW, 480.0 / dispH);
++            int outW = MAX(64, (((int)llround(dispW * scale) + 8) / 16) * 16);
++            int outH = MAX(64, (((int)llround(dispH * scale) + 8) / 16) * 16);
++            if (outW > 640) outW = 640;
++            if (outH > 480) outH = 480;
++            AVMutableVideoComposition *vc = [AVMutableVideoComposition videoComposition];
++            vc.renderSize = CGSizeMake(outW, outH);
++            float fps = vtrack.nominalFrameRate;
++            if (!(fps >= 10.0f && fps <= 30.0f)) fps = 30.0f;
++            vc.frameDuration = CMTimeMake(1, (int32_t)llroundf(fps));
++            AVMutableVideoCompositionInstruction *inst = [AVMutableVideoCompositionInstruction videoCompositionInstruction];
++            inst.timeRange = CMTimeRangeMake(kCMTimeZero, asset.duration);
++            AVMutableVideoCompositionLayerInstruction *layer =
++                [AVMutableVideoCompositionLayerInstruction videoCompositionLayerInstructionWithAssetTrack:vtrack];
++            CGAffineTransform shift = CGAffineTransformTranslate(tx, -transformed.origin.x, -transformed.origin.y);
++            CGFloat sx = (CGFloat)outW / dispW;
++            CGFloat sy = (CGFloat)outH / dispH;
++            CGAffineTransform finalTx = CGAffineTransformConcat(shift, CGAffineTransformMakeScale(sx, sy));
++            [layer setTransform:finalTx atTime:kCMTimeZero];
++            inst.layerInstructions = @[layer];
++            vc.instructions = @[inst];
++            videoSession.videoComposition = vc;
++        }
++    }
++    videoSession.outputFileType = AVFileTypeAppleM4V;
++    videoSession.outputURL = [NSURL fileURLWithPath:[videoGen stringByAppendingPathComponent:name]];
++    NSString *rootCopy = [root copy];
++    NSString *uuidCopy = [uuid copy];
++    NSString *titleCopy = [(title.length ? title : @"Video") copy];
++    NSString *nameCopy = [name copy];
++    NSString *inputCopy = [input copy];
++    [videoSession exportAsynchronouslyWithCompletionHandler:^{
++        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
++            @autoreleasepool {
++                [fm removeItemAtPath:inputCopy error:NULL];
++                BOOL cancelled = videoCancelled || videoSession.status == AVAssetExportSessionStatusCancelled;
++                BOOL ok = !cancelled && videoSession.status == AVAssetExportSessionStatusCompleted &&
++                    appendMovie(rootCopy, uuidCopy, titleCopy, nameCopy);
++                dispatch_async(dispatch_get_main_queue(), ^{
++                    if (cancelled) videoFinish(NANO_VIDEO_CANCELLED, NANO_EX_CANCEL);
++                    else videoFinish(ok ? NANO_VIDEO_OK : NANO_VIDEO_FAIL, ok ? NANO_EX_OK : NANO_EX_FAIL);
++                    [rootCopy release];
++                    [uuidCopy release];
++                    [titleCopy release];
++                    [nameCopy release];
++                    [inputCopy release];
++                });
++            }
++        });
++    }];
++}
++
++int nano_extras_video_start(const char *path, const char *title)
++{
++    if (videoStatus == NANO_VIDEO_WORK) return NANO_EX_BUSY;
++    if (!path) return NANO_EX_FAIL;
++    videoCancelled = NO;
++    videoStatus = NANO_VIDEO_WORK;
++    videoResult = NANO_EX_OK;
++    NSURL *url = [NSURL fileURLWithPath:[NSString stringWithUTF8String:path]];
++    NSString *name = title ? [NSString stringWithUTF8String:title] : nil;
++    videoConvert(url, name);
++    return NANO_EX_OK;
++}
++
++float nano_extras_video_progress(void)
++{
++    return videoSession ? videoSession.progress : (videoStatus == NANO_VIDEO_OK ? 1.f : 0.f);
++}
++
++int nano_extras_video_status(void) { return videoStatus; }
++int nano_extras_video_result(void) { return videoResult; }
++
++void nano_extras_video_cancel(void)
++{
++    if (videoStatus != NANO_VIDEO_WORK) return;
++    videoCancelled = YES;
++    [videoSession cancelExport];
+ }
+ 
+ #if TARGET_OS_IOS
+ #import "modern_video.h"
+-#import "nano_media_path.h"
+ #import <PhotosUI/PhotosUI.h>
+ 
+ @interface NanoVideoPicker : NSObject <PHPickerViewControllerDelegate> {
+@@ -183,12 +368,14 @@
+     if (!ok && gen) [NSFileManager.defaultManager removeItemAtPath:gen error:NULL];
+     dispatch_async(dispatch_get_main_queue(), ^{
+         [progress dismissViewControllerAnimated:YES completion:^{
+-            NSString *message = ok ? @"已加入 nano 的 Videos。若尚未顯示，請重新開啟 App。" :
++            NSString *message = ok ? @"已加入影片。稍候打開 Videos 即可看到。" :
+                 @"未能加入影片。請確認影片可在本機播放且仍有足夠空間。原曲庫保持不變。";
+             UIAlertController *a=[UIAlertController alertControllerWithTitle:@"加入影片"
+                 message:message preferredStyle:UIAlertControllerStyleAlert];
+             [a addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
+             [host presentViewController:a animated:YES completion:nil];
++            /* A host that helps the nano mount it listens for this. */
++            if (ok) [NSNotificationCenter.defaultCenter postNotificationName:@"NanoMediaPublished" object:nil];
+             [videoPicker autorelease]; videoPicker=nil;
+         }];
+     });

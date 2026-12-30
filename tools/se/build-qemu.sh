@@ -76,6 +76,11 @@ if [ ! -f "$P/lib/libpcre2-8.a" ]; then
   make -j8 >>"$D/pcre2.log" 2>&1 && make install >>"$D/pcre2.log" 2>&1
 fi
 if [ ! -f "$P/lib/libglib-2.0.a" ] || nm -A "$P/lib/libglib-2.0.a" | grep _pipe2 >/dev/null; then
+  # iOS has no system libintl. Fetch the revision pinned by GLib's wrap
+  # before cloning so subsequent builds can use the cached subproject.
+  if [ ! -f "$SRC/glib-2.82.4/subprojects/proxy-libintl/meson.build" ]; then
+    (cd "$SRC/glib-2.82.4" && meson subprojects download proxy-libintl)
+  fi
   fresh glib-2.82.4; cd "$D/src/glib-2.82.4"
   rm -rf _b
   meson setup _b --cross-file "$D/cross.ini" --prefix="$P" --default-library=static \

@@ -9,6 +9,15 @@ __pycache__/
 /tools/nano6-desktop/state/
 /tools/nano6-desktop/state7/
 /firmware/
+/shell/Vendor/
+/shell/*.xcodeproj/
+/shell/Resources/NanoAssets/
+/shell/Resources/NanoAssets7/
+/shell/Resources/Generated/
+/shell/**/.build/
+/shell/**/.swiftpm/
+/tools/music-sync/**/*.o
+
 /backups/
 /dump/
 /ram_snapshot/

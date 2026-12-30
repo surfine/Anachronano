@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "sizes": [
+  {
+   "name": "41mm",
+   "measuredGlyphRectPt": {
+    "x": 133.5,
+    "y": 15.5,
+    "width": 29.5,
+    "height": 10.5
+   },
+   "measuredDigits": 3,
+   "reservedRectPt": {
+    "x": 121.66666666666666,
+    "y": 13.5,
+    "width": 43.333333333333336,
+    "height": 14.5
+   },
+   "reservedWidthIsExtrapolated": true,
+   "source": "41mm_Release.png"
+  },
+  {
+   "name": "46mm",
+   "measuredGlyphRectPt": {
+    "x": 160.5,
+    "y": 20.0,
+    "width": 31.0,
+    "height": 11.5
+   },
+   "measuredDigits": 3,
+   "reservedRectPt": {
+    "x": 148.16666666666666,
+    "y": 18.0,
+    "width": 45.333333333333336,
+    "height": 15.5
+   },
+   "reservedWidthIsExtrapolated": true,
+   "source": "46mm_Release.png"
+  }
+ ]
+}

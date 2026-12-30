@@ -10746,8 +10746,10 @@ void nano7_nrun_after_load(void) {}
 void nano7_nrun_before_load(void) {}
 void nano7_nrun_set_pristine(bool pristine) {}
 void nano7_nrun_guest_reset(void) {}
+#ifndef NANO_SELF_IOS /* nano7_iosapp.c supplies the arm64 clock. */
 unsigned nano7_nrun_tick_room(void) { return 0; }
 void nano7_nrun_tick_count(unsigned n) {}
+#endif
 
 #endif
 

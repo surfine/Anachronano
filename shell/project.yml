@@ -1,0 +1,100 @@
+name: AnachronanoPhone
+options:
+  bundleIdPrefix: me.aaronlau
+  deploymentTarget:
+    iOS: "27.1"
+packages:
+  NanoOnWatchCore:
+    path: Packages/NanoOnWatchCore
+settings:
+  base:
+    DEVELOPMENT_TEAM: DQ45KFVHJ8
+    MARKETING_VERSION: "1.0.1"
+    CURRENT_PROJECT_VERSION: "7"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  AnachronanoPhone:
+    type: application
+    platform: iOS
+    deploymentTarget: "27.1"
+    sources:
+      - path: NanoPhoneApp
+        excludes:
+          - QEMU/SharedSubsystem
+          - Faces/FaceLanding.swift
+          - Faces/ClioFacePage.swift
+          - Faces/FaceWalk.swift
+          - Intents/PlayerAppIntents.swift
+      - path: NanoPhoneApp/QEMU/SharedSubsystem
+        includes:
+          - "*.m"
+        compilerFlags:
+          - -fno-objc-arc
+      - path: NanoPhoneApp/QEMU/SharedSubsystem
+        includes:
+          - "*.c"
+          - "*.h"
+      - path: NanoOnWatchApp
+        excludes:
+          - Info.plist
+          - NanoOnWatch.entitlements
+          - NanoOnWatchApp.swift
+          - WatchFaces.swift
+          - WatchFaceWalk.swift
+          - WatchSyncService.swift
+          - DebugLoopbackSync.swift
+          - NanoServices.swift
+      - path: Resources/NanoAssets
+        buildPhase: resources
+        type: folder
+        optional: true
+      - path: Resources/NanoAssets7
+        buildPhase: resources
+        type: folder
+        optional: true
+      - path: SelfShared
+      - path: Shared
+      - path: SharedPhone
+        excludes:
+          - ShareViewControllerBase.swift
+      - path: Resources/AppIcon.icon
+    dependencies:
+      - package: NanoOnWatchCore
+    info:
+      path: NanoPhoneApp/Info.plist
+      properties:
+        CFBundleDisplayName: Anachronano
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSCameraUsageDescription: Place the player on a table in AR. The camera stays on this iPhone.
+        NSMotionUsageDescription: The firmware uses motion for shake and tilt.
+        NSMicrophoneUsageDescription: Records voice memos.
+        NSPhotoLibraryUsageDescription: Shows photos in the replica Photos app.
+        NSAppleMusicUsageDescription: Plays songs from this iPhone's music library.
+        NSHealthShareUsageDescription: Saves walks and runs from the replica Fitness app.
+        NSHealthUpdateUsageDescription: Saves walks and runs from the replica Fitness app.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.aaronlau.NanoTCTILab
+        PRODUCT_NAME: AnachronanoPhone
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SELF_EDITION NANO_QEMU PUBLIC_EDITION
+        SWIFT_OBJC_BRIDGING_HEADER: NanoPhoneApp/QEMU/NanoQEMU-Bridging.h
+        HEADER_SEARCH_PATHS: $(inherited) $(PROJECT_DIR)/NanoPhoneApp/QEMU/SharedSubsystem $(PROJECT_DIR)/../tools/self-qemu/library
+        LIBRARY_SEARCH_PATHS: $(inherited) $(PROJECT_DIR)/Vendor/NanoQEMU/dev
+        OTHER_LDFLAGS: $(inherited) -lnanoqemu -lnanoqemu_tci -lnanoqemu_tcti -lnanolib -lsqlite3 -lz -lresolv -liconv -lbz2 -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework AudioToolbox -framework OpenGLES -framework IOSurface -framework ImageIO -framework Contacts -framework EventKit -framework UserNotifications -framework PhotosUI -framework Photos -framework HealthKit -framework CoreMotion
+        CODE_SIGN_ENTITLEMENTS: NanoPhoneApp/AnachronanoPhone.entitlements
+schemes:
+  AnachronanoPhone:
+    build:
+      targets:
+        AnachronanoPhone: all

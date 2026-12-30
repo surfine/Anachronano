@@ -1,0 +1,7 @@
+#include "../../../tools/self-qemu/nano7_iosapp.h"
+#include "nano_jit.h"
+#include "SharedSubsystem/nano_devices.h"
+#include "SharedSubsystem/nano_layout.h"
+#include "NanoQEMUBridge.h"
+#include "../../../tools/self-qemu/library/nanolib.h"
+#import "NanoExtras.h"

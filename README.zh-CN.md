@@ -37,7 +37,7 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
    ./anachronano run --model nano6    # 或 --model nano7
    ```
 
-想在 iPhone 上运行，执行 `./anachronano build ios-27`（生成 免 JIT 的 `.ipa`/`.tipa`）或 `./anachronano build ios-se`（生成 JIT + TCTI 双后端 `.tipa`/`.ipa`），通过 **LiveContainer**、**TrollStore**、**SideStore**、**AltStore** 或 **Sideloadly** 安装，再把向导输出的目录（`build/firmware/nano6/out/` 或 `build/firmware/nano7/out/`）复制到 iPhone 的“文件 › Nano › `nano6`”或“`nano`”。
+想在 iPhone 上运行，执行 `./anachronano build ios-27`（iOS 27）或 `./anachronano build ios-se`（iOS 15–27 的 SE 包），通过 **LiveContainer**、**TrollStore**、**SideStore**、**AltStore** 或 **Sideloadly** 安装，再把向导输出的固件放进 App 的文件目录。iOS 27 使用 `NanoQEMU` 和 `NanoQEMU6`。SE 和 iPod touch 4 使用 `nano` 和 `nano6`。
 
 详细的 DFU 按键图解与常见问题见[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)。
 
@@ -53,7 +53,8 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
 ## 主要功能
 
 - 共用 iOS 数据：Pixo OS 读取 iOS 中的音乐、播放列表、视频、照片、语音备忘录、Nike + iPod 体能训练、通讯录、日历、提醒事项、备忘录、时钟和部分设置；开启写回后双向同步。
-- App 内管理虚拟 iPod 文件：在 iOS App 中打开“控制 › 虚拟 iPod 文件与插件”，可浏览、导入、导出、删除文件，切换 `.nanoapp` 和 `.autoboot`，并直接应用到虚拟磁盘。
+- 虚拟 iPod 文件在 Files 里管理，和 Sync 分开。iOS 27 是“更多 › Files”。iPhone SE 和 iPod touch 4 是“控制 › 文件”。可以浏览、导入、导出、删除，切换 `.nanoapp` 和 `.autoboot`，再应用到虚拟磁盘。
+- Sync 负责音乐、照片、视频、通讯录、日历、提醒事项、备忘录、录音和计时。
 - 社区插件槽位：内置槽位与自定义 `plugins/*.json` 支持 [NanoApps](https://github.com/nfzerox/NanoApps)、[napps.store](https://napps.store/#featured)、[Themer](https://github.com/ZanuZoss/Themer)、[iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano)、[watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano) 和 [OSoniPodNano](https://github.com/Shimku/OSoniPodNano)。
 
 ## 已知限制

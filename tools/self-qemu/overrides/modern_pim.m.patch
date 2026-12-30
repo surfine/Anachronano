@@ -1,0 +1,47 @@
+--- modern_pim.m
++++ modern_pim.m
+@@ -3,6 +3,7 @@
+ #ifndef NANO_PIM_HOST_TEST
+ #import "modern_pim.h"
+ #import "nano_media_path.h"
++#import "../NanoExtras.h"
+ #endif
+ #import "pim.h"
+ #import <Contacts/Contacts.h>
+@@ -11,9 +12,10 @@
+ static BOOL authorized(int k)
+ {
+     if (k == PIM_NOTES) return YES;
+-    if (k == PIM_CONTACTS)
+-        return [CNContactStore authorizationStatusForEntityType:CNEntityTypeContacts]
+-            == CNAuthorizationStatusAuthorized;
++    if (k == PIM_CONTACTS) {
++        CNAuthorizationStatus s = [CNContactStore authorizationStatusForEntityType:CNEntityTypeContacts];
++        return s == CNAuthorizationStatusAuthorized || s == CNAuthorizationStatusLimited;
++    }
+     EKEntityType t = k == PIM_EVENTS ? EKEntityTypeEvent : EKEntityTypeReminder;
+     EKAuthorizationStatus status = [EKEventStore authorizationStatusForEntityType:t];
+     // EKTypes.h aliases Authorized to FullAccess, excluding write-only access.
+@@ -393,6 +395,22 @@
+     }
+ }
+ 
++unsigned nano_extras_pim_mask(void) { return selected(); }
++
++void nano_extras_pim_set(int kind, int on)
++{
++    if (kind < 0 || kind >= PIM_KINDS) return;
++    toggle(kind, on ? YES : NO);
++}
++
++int nano_extras_pim_last(void) { return lastResult; }
++
++int nano_extras_pim_authorized(int kind)
++{
++    if (kind < 0 || kind >= PIM_KINDS) return 0;
++    return authorized(kind) ? 1 : 0;
++}
++
+ void nano_modern_pim_menu(UIViewController *vc, UIView *anchor)
+ {
+     NSArray *names = @[@"聯絡人", @"行事曆", @"提醒事項", @"檔案中的 Nano Notes"];

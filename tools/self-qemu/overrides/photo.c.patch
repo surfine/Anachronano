@@ -1,0 +1,96 @@
+--- photo.c
++++ photo.c
+@@ -20,6 +20,17 @@
+ #include <time.h>
+ #include "photo.h"
+ 
++static int FW = PHOTO_W, FH = PHOTO_H_, BIG = 1007, SMALL = 1005, STEP = PHOTO_STEP;
++
++void photo_for_six(int on)
++{
++    FW = on ? PHOTO6_SIDE : PHOTO_W;
++    FH = on ? PHOTO6_SIDE : PHOTO_H_;
++    BIG = on ? 1093 : 1007;
++    SMALL = on ? 1092 : 1005;
++    STEP = on ? PHOTO6_BYTES : PHOTO_STEP;
++}
++
+ /* ---------------------------------------------------------- the pictures */
+ static CGImageRef thumb(CGImageSourceRef s, int max)
+ {
+@@ -96,8 +107,8 @@
+         h = t;
+     }
+     if (w > 0 && h > 0) {
+-        k = w * (double)PHOTO_H_ > h * (double)PHOTO_W ? PHOTO_W / (double)w :
+-            PHOTO_H_ / (double)h;
++        k = w * (double)FH > h * (double)FW ? FW / (double)w :
++            FH / (double)h;
+         *pw = w * k + 0.5 < 1 ? 1 : w * k + 0.5;
+         *ph = h * k + 0.5 < 1 ? 1 : h * k + 0.5;
+         t = w > h ? 80.0 * w / h + 1 : 80.0 * h / w + 1;
+@@ -231,23 +242,23 @@
+ 
+ static bool fits(int w, int h)
+ {
+-    return w > 0 && w <= PHOTO_W && h > 0 && h <= PHOTO_H_;
+-}
+-
+-int photo_frame(const char *path, int w, int h, uint8_t px[PHOTO_BYTES])
++    return w > 0 && w <= FW && h > 0 && h <= FH;
++}
++
++int photo_frame(const char *path, int w, int h, uint8_t px[(FW * FH * 2)])
+ {
+     CGImageSourceRef s = source(path);
+     CGContextRef c = s && fits(w, h) ? draw(s, w, h) : NULL;
+ 
+-    memset(px, 0, PHOTO_BYTES);
++    memset(px, 0, (FW * FH * 2));
+     if (c) {
+         const uint8_t *b = CGBitmapContextGetData(c);
+ 
+         levels_init();
+         for (int y = 0; y < h; y++) {
+             const uint8_t *q = b + y * w * 4;
+-            uint8_t *d = px + (((PHOTO_H_ - h) / 2 + y) * PHOTO_W +
+-                               (PHOTO_W - w) / 2) * 2;
++            uint8_t *d = px + (((FH - h) / 2 + y) * FW +
++                               (FW - w) / 2) * 2;
+ 
+             for (int x = 0; x < w; x++, q += 4, d += 2) {
+                 unsigned k = (y & 3) * 4 + (x & 3);
+@@ -401,7 +412,10 @@
+     le32(s + 24, 42);
+     s[28] = 2;                      /* UTF-16 */
+     for (int i = 0; i < 21; i++) {
+-        s[36 + 2 * i] = i == 12 && id == 1005 ? '5' : name[i];
++        s[36 + 2 * i] = name[i];
++    }
++    for (int i = 0, v = id; i < 4; i++, v /= 10) {
++        s[36 + 2 * (12 - i)] = '0' + v % 10;
+     }
+     fwrite(s, sizeof(s), 1, f);
+ }
+@@ -480,8 +494,8 @@
+         le16(b + 82, 0x7ff8);       /* where it was taken: not a number */
+         le16(b + 90, 0x7ff8);
+         fwrite(b, 152, 1, f);
+-        mhni(f, 1007, i * PHOTO_STEP, p[i].w, p[i].h, PHOTO_W, PHOTO_H_);
+-        mhni(f, 1005, p[i].slot * PHOTO_SMALL, 80, 80, 80, 80);
++        mhni(f, BIG, i * STEP, p[i].w, p[i].h, FW, FH);
++        mhni(f, SMALL, p[i].slot * PHOTO_SMALL, 80, 80, 80, 80);
+     }
+ 
+     mhsd(f, 2, 92 + len);
+@@ -495,8 +509,8 @@
+     list(f, "mhlf", 2);
+     for (int k = 0; k < 2; k++) {
+         rec(b, "mhif", 124, 124);
+-        le32(b + 16, k ? 1005 : 1007);
+-        le32(b + 20, k ? PHOTO_SMALL : PHOTO_W * PHOTO_H_ * 2);
++        le32(b + 16, k ? SMALL : BIG);
++        le32(b + 20, k ? PHOTO_SMALL : FW * FH * 2);
+         fwrite(b, 124, 1, f);
+     }
+     return ferror(f) ? -1 : 0;

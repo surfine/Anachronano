@@ -14,10 +14,11 @@ jobs:
       - name: Check forbidden files and personal paths
         run: |
           set -e
-          BAD=$(find . -maxdepth 4 \( \
+          BAD=$(find . \( \
             -name '*.bin' -o -name '*.dec' -o -name '*.n7pg' -o -name '*.n6pg' \
             -o -name '*.n6nz' -o -name '*.ipsw' -o -name '*.tipa' -o -name '*.ipa' \
             -o -name '*.mobileprovision' -o -name '*.p12' -o -name '.DS_Store' \
+            -o -name 'ClioPod' -o -name '.build' \
           \) -not -path './.git/*')
           if [ -n "$BAD" ]; then
             echo "Forbidden binary/firmware files detected:"

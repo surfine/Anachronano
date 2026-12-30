@@ -485,7 +485,10 @@ int nano_se_jit_prepare_txm(size_t bytes)
     g_rx = rx;
     g_rxSize = size;
     g_txmReady = 1;
+#ifndef NANO_TCTI_ONLY
+    /* TCTI archives export nanotcti_jit_rx_alloc; iOS 27 links only that library. */
     nano_jit_rx_alloc = nano_se_jit_rx_region;
+#endif
     snprintf(g_status, sizeof g_status, "jit: TXM region ready (%zu bytes)", size);
     stage(g_status);
     return 1;

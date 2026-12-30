@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: MIT */
+/* TCTI constraint letters. */
+REGS('r', MAKE_64BIT_MASK(0, TCG_TARGET_NB_REGS))

@@ -4,11 +4,11 @@ English | [简体中文](ecosystem.zh-CN.md)
 
 # Ecosystem and virtual iPod files
 
-Open Controls › Virtual iPod Files & Plugins in the iOS app to manage files on the emulated iPod without a computer.
+Open Files in the iOS app to manage files on the emulated iPod without a computer. On iOS 27, Files is More › Files. On iPhone SE and iPod touch 4, Files is Controls › Files. Sync does not contain Files.
 
 ## File actions
 
-- Browse folders and create new subfolders on the virtual iPod disk (`Documents/nano/apps/` for nano 7G; `Documents/nano6/vpod/` for nano 6G).
+- Browse folders and create new subfolders on the virtual iPod disk. iOS 27 uses `NanoQEMU/disk` for nano 7G and the nano 6 working disk for nano 6G. The SE and iPod touch 4 apps use `Documents/nano/apps/` and `Documents/nano6/`.
 - Import `.nanoapp` apps, themes, or other files from the iOS Files picker.
 - Export files through the iOS share sheet, or swipe left to delete them.
 - Tap a `.nanoapp` file to enable or disable it (disabling renames it to `.nanoapp.disabled`).

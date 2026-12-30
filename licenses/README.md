@@ -14,5 +14,7 @@ Original code in this repository uses the MIT license in [LICENSE](../LICENSE), 
 | UTM TCTI interpreter | `tools/se/tcti/` | [MIT](UTM-TCTI-MIT.txt) | Copyright (c) 2021 Kate Temkin. |
 | n7airpods | Derived parts in `ios/airpods/` | [MIT](n7airpods-MIT.txt) | Copyright (c) 2026 Danilo Fragoso. See `ios/airpods/NOTICE.md`. |
 | ipodsync artwork atoms | `tools/medialib/art_atoms.h` | [MIT](ipodsync-MIT.txt) | Copyright (c) 2026 Alex Buldiei. See `tools/medialib/NOTICE.md`. |
+| music-sync bundled libraries | `tools/music-sync/third_party/`, `tools/music-sync/hashab/` | SQLite and stb_image: public domain. miniz: MIT. HashAB: Unlicense. | Copied from the nano 7 music-sync tree used to rebuild the nano library. |
+| music-sync remainder | `tools/music-sync/csrc/` | No license stated yet | The upstream nano7-untethered README says the rest of music-sync states no license yet. |
 
 Not included in this repository: Apple firmware, iPod nano disk images, NanoApps ([nfzerox/NanoApps](https://github.com/nfzerox/NanoApps)), wInd3x ([freemyipod/wInd3x](https://github.com/freemyipod/wInd3x)), and other community packages listed in [docs/ecosystem.md](../docs/ecosystem.md).

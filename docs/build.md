@@ -11,11 +11,11 @@ Build outputs go into `build/`. On the first run, `./anachronano build` download
 Install Xcode (Command Line Tools alone are enough for macOS-only builds) and Homebrew dependencies:
 
 ```sh
-brew install pkg-config meson ninja glib pixman arm-none-eabi-gcc
+brew install pkg-config meson ninja glib pixman arm-none-eabi-gcc xcodegen
 ./anachronano doctor
 ```
 
-`arm-none-eabi-gcc` is only needed when building nano 6G firmware files.
+`arm-none-eabi-gcc` is only needed when building nano 6G firmware files. `xcodegen` is needed for the iOS 27 shell.
 
 ## Targets
 
@@ -24,7 +24,7 @@ brew install pkg-config meson ninja glib pixman arm-none-eabi-gcc
 | `./anachronano doctor` | `make doctor` | Checks tools, Xcode SDK, and free disk space |
 | `./anachronano build macos` | `make macos` | `build/macos/bin/qemu-system-arm` and `build/macos/Anachronano.app` |
 | `./anachronano build ios-se` | `make ios-se` | `build/se/NanoOnSE.tipa` (TrollStore) and `build/se/NanoOnSE.ipa` (LiveContainer / sideload, dual JIT + TCTI, iOS 15–27) |
-| `./anachronano build ios-27` | `make ios-27` | `build/ios27/Anachronano-iOS27.ipa` (LiveContainer / SideStore / AltStore) and `.tipa` (TrollStore), pure TCTI, iOS 15–27; optional `--udid <UDID>` for Xcode dev signing |
+| `./anachronano build ios-27` | `make ios-27` | `build/ios27/Anachronano-iOS27.ipa` and `.tipa` for iOS 27: 3D body, replica, firmware, Sync, and Files. Needs Xcode and `xcodegen`. Replica artwork is rebuilt when `firmware/nano7/iPod_1.1.2_39A10023.ipsw` or `firmware/nano6/iPod_1.2_36B10147.ipsw` is present, or when `NANO7_IPSW` / `NANO6_IPSW` points at those images. |
 | `./anachronano build touch4` | `make touch4` | `build/NanoOnTouch4.app`, `qemu-system-arm-nrun`, `pixosync`, helpers |
 | `./anachronano test` | `make test` | Host unit tests and Python syntax checks |
 
@@ -38,12 +38,12 @@ Choose the install method that matches your iPhone:
 
 | Method | Package to install | Notes |
 | --- | --- | --- |
-| **LiveContainer** (recommended for non-jailbroken iOS 15–27) | `build/ios27/Anachronano-iOS27.ipa` (or `build/se/NanoOnSE.ipa` if using StikDebug JIT) | Import the `.ipa` into LiveContainer; no 3-app sideload limit, no Xcode required. Copy firmware files into LiveContainer's container `Documents/nano/` (7G) or `Documents/nano6/` (6G) |
+| **LiveContainer** (recommended for non-jailbroken iOS 15–27) | `build/ios27/Anachronano-iOS27.ipa` on iOS 27, or `build/se/NanoOnSE.ipa` on iOS 15–27 | Import the `.ipa` into LiveContainer. On iOS 27, copy firmware into `NanoQEMU` (7G) or `NanoQEMU6` (6G). The SE package uses `nano` and `nano6`. |
 | **TrollStore** (iOS 14–17.0 or TrollStore-compatible iOS) | `build/se/NanoOnSE.tipa` (auto-JIT) or `build/ios27/Anachronano-iOS27.tipa` (TCTI) | Permanent install with automatic JIT when using `NanoOnSE.tipa` |
 | **SideStore / AltStore / Sideloadly / Feather** | `build/ios27/Anachronano-iOS27.ipa` (or `build/se/NanoOnSE.ipa`) | Sign with any Apple ID; `NanoOnSE.ipa` falls back to TCTI automatically if JIT is not active |
-| **Xcode / `devicectl`** | `./anachronano build ios-27 --udid <device-UDID>` → `build/ios27/NanoOnSE.app` | Optional direct developer signing |
+| **Xcode / `devicectl`** | `./anachronano build ios-27 --udid <device-UDID>` → `build/ios27/AnachronanoPhone.app` | Optional direct developer signing |
 
-After installing, copy your prepared firmware folder to Files › Nano › `nano` (7G) or Files › Nano › `nano6` (6G) (or inside LiveContainer's app data folder).
+After installing the iOS 27 app, copy the prepared firmware into Files › On My iPhone › Anachronano › `NanoQEMU` (7G) or `NanoQEMU6` (6G). The SE and iPod touch 4 apps still use `nano` and `nano6`.
 
 ### iPod touch 4 (armv7, iOS 5.1)
 

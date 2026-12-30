@@ -1383,6 +1383,9 @@ def edit_ui_snap():
         /* the device-state stream"""),
     ]
     for old, new in pairs:
+        if 'nano7_ui_set_display(true)' in new and s.count(new) == 1 and old not in s:
+            # The shared machine already wakes the panel after the early return.
+            continue
         if s.count(old) != 1:
             sys.exit(f'nano7_ui.c: expected exactly one match for:\n{old}')
         s = s.replace(old, new)

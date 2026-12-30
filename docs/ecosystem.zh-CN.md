@@ -4,11 +4,11 @@
 
 # 插件与文件管理
 
-在 iOS App 中打开“控制 › 虚拟 iPod 文件与插件”，可以在手机上直接管理模拟器里虚拟 iPod 的文件。
+在 iOS App 中打开 Files，可以在手机上直接管理模拟器里虚拟 iPod 的文件。iOS 27 是“更多 › Files”。iPhone SE 和 iPod touch 4 是“控制 › 文件”。Sync 里没有 Files。
 
 ## 支持的操作
 
-- 浏览虚拟 iPod 目录并新建子文件夹（nano 7G 为 `Documents/nano/apps/`，nano 6G 为 `Documents/nano6/vpod/`）。
+- 浏览虚拟 iPod 目录并新建子文件夹。iOS 27 的 nano 7G 使用 `NanoQEMU/disk`，nano 6G 使用 nano 6 的工作磁盘。SE 和 iPod touch 4 使用 `Documents/nano/apps/` 和 `Documents/nano6/`。
 - 通过 iOS“文件”选择器导入 `.nanoapp`、主题包或其他文件。
 - 通过系统分享导出文件，或左滑删除。
 - 点击 `.nanoapp` 切换启用或停用（停用时改名为 `.nanoapp.disabled`）。

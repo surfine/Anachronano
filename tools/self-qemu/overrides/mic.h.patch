@@ -1,0 +1,10 @@
+--- mic.h
++++ mic.h
+@@ -6,6 +6,7 @@
+ void nano_mic_prepare(void);
+ BOOL nano_mic_enabled(void);
+ void nano_mic_toggle(UIViewController *vc);
++void nano_mic_set(int on);
+ #endif
+ 
+ /* main thread, several times a second: does the nano listen? */

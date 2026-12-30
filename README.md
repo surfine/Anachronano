@@ -37,7 +37,7 @@ You need a Mac, your own physical iPod nano 6G or 7G (used once in DFU mode to d
    ./anachronano run --model nano6    # or --model nano7
    ```
 
-To run on iPhone, build an iOS package (`./anachronano build ios-27` for a no-JIT `.ipa`/`.tipa`, or `./anachronano build ios-se` for the dual JIT + TCTI `.tipa`/`.ipa`), install it via **LiveContainer**, **TrollStore**, **SideStore**, **AltStore**, or **Sideloadly**, and copy the folder created by `setup` (`build/firmware/nano6/out/` or `build/firmware/nano7/out/`) into Files › Nano › `nano6` or `nano`.
+To run on iPhone, build an iOS package (`./anachronano build ios-27` for iOS 27, or `./anachronano build ios-se` for the iOS 15–27 SE package), install it via **LiveContainer**, **TrollStore**, **SideStore**, **AltStore**, or **Sideloadly**, and copy the folder created by `setup` into the app's Files folder. iOS 27 uses `NanoQEMU` and `NanoQEMU6`. The SE and iPod touch 4 apps use `nano` and `nano6`.
 
 Full DFU button steps and troubleshooting are in [What you need](docs/what-you-need.md).
 
@@ -53,7 +53,8 @@ Full DFU button steps and troubleshooting are in [What you need](docs/what-you-n
 ## Features
 
 - Share iOS data with Pixo OS: music, playlists, videos, photos, voice memos, Nike + iPod workouts, contacts, calendar, reminders, notes, clock, and selected settings. Optional write-back syncs changes made inside Pixo OS back to iOS.
-- Manage virtual iPod files on iPhone under Controls › Virtual iPod Files & Plugins: browse, import, export, delete, toggle `.nanoapp` and `.autoboot`, and apply changes to the virtual disk.
+- Manage virtual iPod files from Files, a separate entry from Sync. iOS 27: More › Files. iPhone SE and iPod touch 4: Controls › Files. Browse, import, export, delete, toggle `.nanoapp` and `.autoboot`, and apply changes to the virtual disk.
+- Sync stays the place for music, photos, videos, contacts, calendars, reminders, notes, recordings, and the timer.
 - Install community packages through built-in plugin slots or custom `plugins/*.json` descriptors: [NanoApps](https://github.com/nfzerox/NanoApps), [napps.store](https://napps.store/#featured), [Themer](https://github.com/ZanuZoss/Themer), [iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano), [watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano), and [OSoniPodNano](https://github.com/Shimku/OSoniPodNano).
 
 ## Known limitations

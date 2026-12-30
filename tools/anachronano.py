@@ -43,9 +43,8 @@ UPSTREAM_SOURCES: dict[str, dict[str, str]] = {
         "archive": "qemu-8.2.7.tar.xz",
     },
     "libffi-3.8.2": {
-        "url": "https://github.com/libffi/libffi/releases/download/v3.4.6/libffi-3.4.6.tar.gz",
-        "archive": "libffi-3.4.6.tar.gz",
-        "alt_dir": "libffi-3.4.6",
+        "url": "https://github.com/libffi/libffi/releases/download/v3.8.2/libffi-3.8.2.tar.gz",
+        "archive": "libffi-3.8.2.tar.gz",
     },
     "pcre2-10.44": {
         "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.44/pcre2-10.44.tar.gz",
@@ -157,7 +156,12 @@ def ensure_source_tree(name: str, cache_dir: Path) -> Path:
     build/touch4-cross/<name> via APFS cp -c if already on disk."""
     target = cache_dir / name
     if target.is_dir():
-        return target
+        # Early releases unpacked 3.4.6 under the 3.8.2 name. Apple clang
+        # rejects its aarch64 CFI. Preserve the old tree for inspection.
+        if name == "libffi-3.8.2" and "PACKAGE_VERSION='3.4.6'" in (target / "configure").read_text():
+            target.rename(cache_dir / f"libffi-3.4.6-{time.time_ns()}")
+        else:
+            return target
     legacy = ROOT / "build/touch4-cross" / name
     if legacy.is_dir():
         say(f"cloning existing local source {legacy} -> {target}")
@@ -349,25 +353,23 @@ def build_ios_se(args: argparse.Namespace) -> None:
 
 
 def build_ios_27(args: argparse.Namespace) -> None:
-    say("Building iOS 15–27 pure TCTI Anachronano-iOS27.ipa (LiveContainer/sideload) & .tipa (TrollStore)...")
+    say("Building the iOS 27 Anachronano shell (3D body, replica, firmware, Sync, and Files)...")
     cache_dir = ROOT / "build/deps-src"
     for name in ("qemu-8.2.7", "libffi-3.8.2", "pcre2-10.44", "glib-2.82.4", "pixman-0.46.4"):
         ensure_source_tree(name, cache_dir)
     env = os.environ.copy()
     env["ANACHRONANO_SRC_CACHE"] = str(cache_dir)
-    env["IOS27_TCTI"] = "1"
+    if args.clean:
+        env["ANACHRONANO_CLEAN"] = "1"
+    run(["bash", str(ROOT / "tools/ios27/build-shell.sh")], env=env)
+    app = ROOT / "build/ios27/AnachronanoPhone.app"
     if args.udid:
-        env["IOS27_UDID"] = args.udid
-    else:
-        env.pop("IOS27_UDID", None)
-    if args.clean or not (ROOT / "build/se/lib/libnanoqemu_tcti.a").is_file():
-        run(["bash", str(ROOT / "tools/se/build-qemu.sh")], env=env)
-    run(["bash", str(ROOT / "tools/se/build-app.sh")], env=env)
+        run(["xcrun", "devicectl", "device", "install", "app", "--device", args.udid, str(app)])
     say(
-        "iOS 27 TCTI build complete:\n"
+        "iOS 27 build complete:\n"
         f"  LiveContainer / SideStore / AltStore: {ROOT / 'build/ios27/Anachronano-iOS27.ipa'}\n"
         f"  TrollStore:                           {ROOT / 'build/ios27/Anachronano-iOS27.tipa'}"
-        + (f"\n  Dev-signed app:                       {ROOT / 'build/ios27/NanoOnSE.app'}" if args.udid else "")
+        + (f"\n  Installed on:                         {args.udid}" if args.udid else "")
     )
 
 
@@ -942,6 +944,9 @@ def cmd_test(_args: argparse.Namespace) -> int:
             ROOT / "tools/coldboot/mse_batch.py",
             ROOT / "tools/coldboot/gidtab.py",
             ROOT / "tools/nano6-desktop/nano6.py",
+            ROOT / "tools/self-qemu/apply-ios.py",
+            ROOT / "tools/self-qemu/build-live-apps.py",
+            ROOT / "tools/self-qemu/tcti/apply.py",
         ]
         existing = [str(p) for p in py_files if p.is_file()]
         run([sys.executable, "-m", "py_compile", *existing])

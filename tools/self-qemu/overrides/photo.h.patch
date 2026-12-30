@@ -1,0 +1,14 @@
+--- photo.h
++++ photo.h
+@@ -37,6 +37,11 @@
+  * 0: done, 1: it would not be, -1: failed */
+ int photo_copy(const char *path, int w, int h, const char *to);
+ 
++/* The nano 6 has formats of its own (1093 and 1092) and a square frame. */
++#define PHOTO6_SIDE     512
++#define PHOTO6_BYTES    (PHOTO6_SIDE * PHOTO6_SIDE * 2)
++void photo_for_six(int on);
++
+ /* the database: all photos, then the albums; 0: done */
+ int photo_db(FILE *f, int n, const Photo *p, int albums, const PhotoAlbum *a);
+ #endif

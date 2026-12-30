@@ -1,0 +1,128 @@
+--- modern_rec.m
++++ modern_rec.m
+@@ -5,8 +5,7 @@
+ #import <UIKit/UIKit.h>
+ #import "modern_rec.h"
+ #import "nano_media_path.h"
+-#import "se_bridge.h"
+-#import "nano6_disk.h"
++#import "../NanoExtras.h"
+ #endif
+ 
+ static BOOL safeLeaf(NSString *name)
+@@ -77,47 +76,11 @@
+ {
+     NSString *docs = nano_documents_dir();
+     if (docsOut) *docsOut = docs;
+-    BOOL six = nano_se_model() == NANO_MODEL_NANO6;
+     BOOL isExternal = NO;
+-    NSString *media = nano_resolve_media_dir(six, &isExternal);
++    NSString *media = nano_resolve_media_dir(NO, &isExternal);
+     if (!media || isExternal) return nil;
+     return media;
+ }
+-
+-static void syncNano6Recs(NSString *docsDir)
+-{
+-    NSString *dir = nano_se_model_dir(NANO_MODEL_NANO6);
+-    NSString *root = n6ActiveRoot(dir);
+-    NSString *vol = [root stringByAppendingPathComponent:@"volume.fat"];
+-    NSString *ov = [root stringByAppendingPathComponent:@"st/slot0/nand.n6ov"];
+-    NSFileManager *fm = NSFileManager.defaultManager;
+-    if (![fm fileExistsAtPath:vol] || ![fm fileExistsAtPath:ov]) return;
+-    NSString *tmp = [NSTemporaryDirectory() stringByAppendingPathComponent:
+-        [@"n6rec-" stringByAppendingString:NSUUID.UUID.UUIDString]];
+-    char err[256] = {0};
+-    if (nanolib_nano6_export(vol.fileSystemRepresentation, ov.fileSystemRepresentation,
+-                             tmp.fileSystemRepresentation, err, sizeof err) == 0) {
+-        NSArray *pairs = @[
+-            @[[tmp stringByAppendingPathComponent:@"Recordings"], @"Nano Recordings", @"m4a"],
+-            @[[tmp stringByAppendingPathComponent:@"iPod_Control/Device/Trainer/Workouts"], @"Nano Workouts", @"xml"],
+-        ];
+-        for (NSArray *pair in pairs) {
+-            NSDirectoryEnumerator *en = [fm enumeratorAtPath:pair[0]];
+-            NSString *rel;
+-            while ((rel = [en nextObject])) {
+-                if (![rel.pathExtension.lowercaseString isEqualToString:pair[2]]) continue;
+-                NSString *src = [pair[0] stringByAppendingPathComponent:rel];
+-                NSString *outDir = [docsDir stringByAppendingPathComponent:pair[1]];
+-                [fm createDirectoryAtPath:outDir withIntermediateDirectories:YES attributes:nil error:NULL];
+-                NSString *dst = [outDir stringByAppendingPathComponent:rel.lastPathComponent];
+-                if (![fm fileExistsAtPath:dst]) [fm copyItemAtPath:src toPath:dst error:NULL];
+-            }
+-        }
+-    }
+-    [fm removeItemAtPath:tmp error:NULL];
+-}
+-
+-static NSTimeInterval lastNano6OvMtime;
+ 
+ void nano_modern_rec_tick(void)
+ {
+@@ -125,29 +88,8 @@
+     if (recWorking || now < nextRecPoll || !UIApplication.sharedApplication.protectedDataAvailable)
+         return;
+     nextRecPoll = now + 5;
+-    BOOL six = nano_se_model() == NANO_MODEL_NANO6;
+     NSString *docs = nil;
+     NSString *media = localMediaDir(&docs);
+-    if (!docs) return;
+-    if (six) {
+-        NSString *dir = nano_se_model_dir(NANO_MODEL_NANO6);
+-        NSString *root = n6ActiveRoot(dir);
+-        NSString *ov = [root stringByAppendingPathComponent:@"st/slot0/nand.n6ov"];
+-        NSDictionary *attr = [[NSFileManager defaultManager] attributesOfItemAtPath:ov error:NULL];
+-        NSTimeInterval mtime = [attr.fileModificationDate timeIntervalSince1970];
+-        if (mtime <= 0 || mtime == lastNano6OvMtime) return;
+-        lastNano6OvMtime = mtime;
+-        recWorking = YES;
+-        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+-            @autoreleasepool {
+-                syncNano6Recs(docs);
+-                dispatch_async(dispatch_get_main_queue(), ^{
+-                    recWorking = NO;
+-                });
+-            }
+-        });
+-        return;
+-    }
+     if (!media) return;
+     recWorking = YES;
+     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+@@ -175,7 +117,7 @@
+             if ([a.fileType isEqual:NSFileTypeRegular] && a.fileSize > 0) {
+                 [urls addObject:@{@"url": [NSURL fileURLWithPath:p],
+                                   @"name": name,
+-                                  @"kind": [ext isEqual:@"m4a"] ? @"錄音" : @"運動",
++                                  @"kind": [ext isEqual:@"m4a"] ? @"audio" : @"workout",
+                                   @"date": a.fileModificationDate ?: [NSDate distantPast]}];
+             }
+         }
+@@ -186,13 +128,26 @@
+     return urls;
+ }
+ 
++void nano_extras_rec_sync(void)
++{
++    NSString *docs = nil;
++    NSString *media = localMediaDir(&docs);
++    if (media && docs) syncRecFolders(media, docs);
++}
++
++NSArray *nano_extras_rec_files(void)
++{
++    NSString *docs = nano_documents_dir();
++    nano_extras_rec_sync();
++    return docs ? exportedFiles(docs) : @[];
++}
++
+ void nano_modern_rec_menu(UIViewController *vc, UIView *anchor)
+ {
+     if (!vc || vc.presentedViewController) return;
+     NSString *docs = nil;
+     NSString *media = localMediaDir(&docs);
+     if (media && docs) syncRecFolders(media, docs);
+-    if (docs && nano_se_model() == NANO_MODEL_NANO6) syncNano6Recs(docs);
+     NSArray *files = docs ? exportedFiles(docs) : @[];
+     if (!files.count) {
+         UIAlertController *empty = [UIAlertController alertControllerWithTitle:@"錄音與運動紀錄"

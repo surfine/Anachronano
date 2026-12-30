@@ -1,0 +1,66 @@
+--- a/src/coldboot-machine-20261201/nano7_mbx.c
++++ b/src/coldboot-machine-20261201/nano7_mbx.c
+@@ -241,19 +241,22 @@
+     return (t + (t >> 8)) >> 8;
+ }
+ 
++/* Factor codes as the nano 6 OS encodes them (0x082a0df6): 0 = ONE,
++ * 6 = ZERO.  Its compositor draws every opaque 16-bit layer (photos) with
++ * 0x06000000, i.e. fs = ONE, fd = ZERO. */
+ static inline unsigned mbx2d_blend_fac(unsigned code, bool inv, unsigned sa,
+                                        unsigned da, unsigned ga)
+ {
+     unsigned f;
+ 
+     switch (code) {
+-    case 0:  f = 0; break;
++    case 0:  f = 255; break;
+     case 1:  f = sa; break;
+     case 2:  f = da; break;
+     case 3:  f = ga; break;
+     case 4:  f = mbx2d_div255(sa * ga); break;
+     case 5:  f = mbx2d_div255(da * ga); break;
+-    case 6:  f = 255; break;
++    case 6:  f = 0; break;
+     default: f = 255; break;
+     }
+     return inv ? 255 - f : f;
+@@ -418,20 +421,11 @@
+     if (x0 >= x1 || y0 >= y1 || !dst_stride) {
+         return;
+     }
+-    /* The alpha control word 0x06000000 decodes as fs = ZERO, fd = ONE,
+-     * so mbx2d_blend_px would leave the destination untouched and the whole
+-     * BLT would be a no-op.  That is exactly the control word the nano 6
+-     * home screen wallpaper layer arrives with, and on the device the layer
+-     * replaces the frame.  Read it as a copy (fs = ONE, fd = ZERO, i.e.
+-     * 0x00600000) so the wallpaper is actually drawn. */
+     uint32_t alpha = s->d2.alpha;
+ 
+-    if (rop == 0xccccu && blend && sbpp == 4 && dbpp == 4 &&
+-        (alpha & 0x0ff00000u) == 0x06000000u) {
+-        if (!mbx2d_copy060) {
+-            return;
+-        }
+-        alpha = (alpha & ~0x0ff00000u) | 0x00600000u;
++    if (!mbx2d_copy060 && rop == 0xccccu && blend && sbpp == 4 &&
++        dbpp == 4 && (alpha & 0x0ff00000u) == 0x06000000u) {
++        return;
+     }
+     if (rop == 0xf0f0u || rop == 0x0000u || rop == 0xffffu) {
+         uint32_t col = rop == 0x0000u ? 0 :
+@@ -541,12 +535,9 @@
+                     const uint8_t *spb = dram + (spa - 0x08000000u);
+                     uint8_t *dpb = dram + (dpa - 0x08000000u);
+                     if (sbpp == 4 && dbpp == 4) {
+-                        /* alpha 0x00600000 is fs = ONE, fd = ZERO: the
+-                         * source is copied over the destination, which is
+-                         * what the wallpaper layer needs.  A plain copy is
+-                         * a lot cheaper than the per-pixel blend. */
++                        /* alpha 0x06000000 is fs = ONE, fd = ZERO: a copy. */
+                         if (rop == 0xccccu &&
+-                            (!blend || (alpha & 0x0ff00000u) == 0x00600000u)) {
++                            (!blend || (alpha & 0x0ff00000u) == 0x06000000u)) {
+                             memcpy(dpb, spb, (size_t)run * 4);
+                         } else {
+                             const uint32_t *sp = (const uint32_t *)spb;

@@ -1,0 +1,68 @@
+--- mic.m
++++ mic.m
+@@ -32,38 +32,42 @@
+ #include <sys/stat.h>
+ static BOOL sessionConsent;
+ static NSString *ringFile;
++static NSString *const micKey = @"NanoUseMicrophone";
++
++static BOOL micGranted(void)
++{
++    return AVAudioSession.sharedInstance.recordPermission == AVAudioSessionRecordPermissionGranted;
++}
++
++void nano_mic_set(int on)
++{
++    if (on && !micGranted()) on = 0;
++    sessionConsent = on ? YES : NO;
++    [NSUserDefaults.standardUserDefaults setBool:sessionConsent forKey:micKey];
++    if (!sessionConsent) {
++        nano_mic_stop();
++        nano_audio_record(0);
++    }
++}
++
+ void nano_mic_prepare(void)
+ {
+     if (!ringFile) ringFile = [[NSTemporaryDirectory()
+         stringByAppendingPathComponent:NSUUID.UUID.UUIDString] copy];
+     setenv("NANO7_MIC",[[@"file:" stringByAppendingString:ringFile] fileSystemRepresentation],1);
++    if ([NSUserDefaults.standardUserDefaults boolForKey:micKey] && micGranted())
++        sessionConsent = YES;
+ }
+ BOOL nano_mic_enabled(void) { return sessionConsent; }
+ void nano_mic_toggle(UIViewController *vc)
+ {
+-    if (sessionConsent) {
+-        sessionConsent = NO;
+-        nano_mic_stop();
+-        nano_audio_record(0);
+-        return;
+-    }
+-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"本次使用麥克風"
+-        message:@"進入 Pixo OS 的 Voice Memos 時會開啟麥克風顯示音量。按下錄音後，切到背景仍會繼續錄音。錄音完成後會同步到「檔案」的 Nano Recordings。"
+-        preferredStyle:UIAlertControllerStyleAlert];
+-    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+-    [alert addAction:[UIAlertAction actionWithTitle:@"允許本次使用" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
+-        [AVAudioSession.sharedInstance requestRecordPermission:^(BOOL granted){
+-            dispatch_async(dispatch_get_main_queue(), ^{
+-                sessionConsent = granted;
+-                if (granted) return;
+-                UIAlertController *denied = [UIAlertController alertControllerWithTitle:@"麥克風未開啟"
+-                    message:@"請在 iOS 設定允許使用麥克風。" preferredStyle:UIAlertControllerStyleAlert];
+-                [denied addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleCancel handler:nil]];
+-                [vc presentViewController:denied animated:YES completion:nil];
+-            });
+-        }];
+-    }]];
+-    [vc presentViewController:alert animated:YES completion:nil];
++    (void)vc;
++    if (sessionConsent) { nano_mic_set(0); return; }
++    [AVAudioSession.sharedInstance requestRecordPermission:^(BOOL granted){
++        dispatch_async(dispatch_get_main_queue(), ^{
++            if (granted) nano_mic_set(1);
++        });
++    }];
+ }
+ #endif
+ 

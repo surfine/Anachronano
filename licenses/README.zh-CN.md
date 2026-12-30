@@ -14,5 +14,7 @@
 | UTM TCTI 解释器 | `tools/se/tcti/` | [MIT](UTM-TCTI-MIT.txt) | Copyright (c) 2021 Kate Temkin。 |
 | n7airpods | `ios/airpods/` 中源自它的部分 | [MIT](n7airpods-MIT.txt) | Copyright (c) 2026 Danilo Fragoso。见 `ios/airpods/NOTICE.md`。 |
 | ipodsync 封面原子 | `tools/medialib/art_atoms.h` | [MIT](ipodsync-MIT.txt) | Copyright (c) 2026 Alex Buldiei。见 `tools/medialib/NOTICE.md`。 |
+| music-sync 附带的库 | `tools/music-sync/third_party/`、`tools/music-sync/hashab/` | SQLite 与 stb_image：公有领域。miniz：MIT。HashAB：Unlicense。 | 从用于重建 nano 曲库的 nano 7 music-sync 目录复制。 |
+| music-sync 其余部分 | `tools/music-sync/csrc/` | 尚未声明许可 | 上游 nano7-untethered 的 README 写明 music-sync 其余部分尚未声明许可。 |
 
 本仓库不包含 Apple 固件、iPod nano 磁盘映像、NanoApps（[nfzerox/NanoApps](https://github.com/nfzerox/NanoApps)）、wInd3x（[freemyipod/wInd3x](https://github.com/freemyipod/wInd3x)），以及 [docs/ecosystem.zh-CN.md](../docs/ecosystem.zh-CN.md) 中列出的其他社区项目二进制文件。

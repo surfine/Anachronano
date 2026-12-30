@@ -1,0 +1,228 @@
+--- modern_clock.m
++++ modern_clock.m
+@@ -1,8 +1,13 @@
+ /* iOS 15+ in-app controls for the actual Pixo clock. No MobileTimer access. */
+ #import <UIKit/UIKit.h>
+ #import <UserNotifications/UserNotifications.h>
++#include <time.h>
+ #import "modern_clock.h"
+ #import "cities.h"
++#import "../NanoExtras.h"
++
++static NSString *notifyTitle;
++static NSString *notifyBody;
+ 
+ static Nano7Link *linkState;
+ static double lastBeat;
+@@ -33,8 +38,8 @@
+     double remain = end - NSDate.date.timeIntervalSince1970;
+     if (remain <= 0) return;
+     UNMutableNotificationContent *content = [[[UNMutableNotificationContent alloc] init] autorelease];
+-    content.title = @"Pixo OS 計時器";
+-    content.body = @"時間到了";
++    content.title = notifyTitle.length ? notifyTitle : @"Timer";
++    content.body = notifyBody.length ? notifyBody : @"Time is up";
+     content.sound = UNNotificationSound.defaultSound;
+     UNNotificationRequest *request = [UNNotificationRequest requestWithIdentifier:reminderID
+         content:content trigger:[UNTimeIntervalNotificationTrigger
+@@ -295,6 +300,200 @@
+ }
+ @end
+ 
++void nano_clock_set_notify_text(const char *title, const char *body)
++{
++    [notifyTitle release];
++    [notifyBody release];
++    notifyTitle = title ? [[NSString stringWithUTF8String:title] copy] : nil;
++    notifyBody = body ? [[NSString stringWithUTF8String:body] copy] : nil;
++}
++
++int nano_clock_ready(void) { return live() ? 1 : 0; }
++
++int nano_clock_timer_state(void)
++{
++    Nano7Link *l = live();
++    return l ? (int)l->g_tstate : NANO7_TIMER_NONE;
++}
++
++int nano_clock_timer_remain_ms(void)
++{
++    Nano7Link *l = live();
++    if (!l) return 0;
++    int64_t now = llround(NSDate.date.timeIntervalSince1970 * 1000);
++    if (l->g_tstate == NANO7_TIMER_RUNS)
++        return (int)MAX((int64_t)0, (int64_t)l->g_tend * 1000 - now + 999);
++    if (l->g_tstate == NANO7_TIMER_PAUSED) return (int)l->g_tleft * 1000;
++    return 0;
++}
++
++int nano_clock_timer_acked(void)
++{
++    Nano7Link *l = live();
++    return l && l->h_tseq == l->g_tack && l->g_tsound != NANO7_TIMER_SAME;
++}
++
++int nano_clock_timer_failed(void)
++{
++    Nano7Link *l = live();
++    return l && l->g_tfailed;
++}
++
++int nano_clock_timer_start(unsigned seconds)
++{
++    Nano7Link *l = live();
++    if (!l) return 0;
++    return mc_timer(l, false, seconds, (uint32_t)time(NULL));
++}
++
++int nano_clock_timer_pause(void)
++{
++    Nano7Link *l = live();
++    if (!l || l->g_tstate != NANO7_TIMER_RUNS) return 0;
++    return mc_timer(l, false, 0, (uint32_t)time(NULL));
++}
++
++int nano_clock_timer_resume(void)
++{
++    Nano7Link *l = live();
++    if (!l || l->g_tstate != NANO7_TIMER_PAUSED) return 0;
++    return mc_timer(l, false, 0, (uint32_t)time(NULL));
++}
++
++int nano_clock_timer_cancel(void)
++{
++    Nano7Link *l = live();
++    if (!l) return 0;
++    return mc_timer(l, true, 0, (uint32_t)time(NULL));
++}
++
++int nano_clock_alerts(void)
++{
++    return [NSUserDefaults.standardUserDefaults boolForKey:alertsKey] ? 1 : 0;
++}
++
++int nano_clock_alerts_failed(void) { return scheduleFailed ? 1 : 0; }
++
++void nano_clock_set_alerts(int on)
++{
++    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
++    if (!on) {
++        [defaults setBool:NO forKey:alertsKey];
++        [UNUserNotificationCenter.currentNotificationCenter removePendingNotificationRequestsWithIdentifiers:@[reminderID]];
++        scheduled = 0;
++        scheduleFailed = NO;
++        return;
++    }
++    [UNUserNotificationCenter.currentNotificationCenter
++        requestAuthorizationWithOptions:UNAuthorizationOptionAlert | UNAuthorizationOptionSound
++        completionHandler:^(BOOL granted, NSError *error) {
++            dispatch_async(dispatch_get_main_queue(), ^{
++                [defaults setBool:granted forKey:alertsKey];
++                scheduleFailed = !granted;
++                if (granted && live()) {
++                    scheduled = UINT32_MAX;
++                    scheduleTimer(linkState);
++                }
++            });
++        }];
++}
++
++int nano_clock_watch_state(void)
++{
++    Nano7Watch w;
++    Nano7Link *l = live();
++    return l && mc_read_watch(l, &w) ? (int)w.state : NANO7_WATCH_NONE;
++}
++
++int nano_clock_watch_laps(void)
++{
++    Nano7Watch w;
++    Nano7Link *l = live();
++    return l && mc_read_watch(l, &w) ? (int)w.laps : 0;
++}
++
++int nano_clock_watch_acked(void)
++{
++    Nano7Link *l = live();
++    return l && l->h_wseq == l->g_wack;
++}
++
++int nano_clock_watch_failed(void)
++{
++    Nano7Link *l = live();
++    return l && l->g_wfailed;
++}
++
++int64_t nano_clock_watch_total_ms(void)
++{
++    Nano7Watch w;
++    Nano7Link *l = live();
++    if (!l || !mc_read_watch(l, &w)) return 0;
++    int64_t now = llround(NSDate.date.timeIntervalSince1970 * 1000);
++    return w.state == NANO7_WATCH_RUNS ? now - w.total : w.total;
++}
++
++int64_t nano_clock_watch_lap_ms(void)
++{
++    Nano7Watch w;
++    Nano7Link *l = live();
++    if (!l || !mc_read_watch(l, &w)) return 0;
++    int64_t now = llround(NSDate.date.timeIntervalSince1970 * 1000);
++    return w.state == NANO7_WATCH_RUNS ? now - w.lap : w.lap;
++}
++
++uint32_t nano_clock_watch_lap(int i)
++{
++    Nano7Watch w;
++    Nano7Link *l = live();
++    if (!l || !mc_read_watch(l, &w) || i < 0 || (uint32_t)i >= w.laps) return 0;
++    return w.ms[i];
++}
++
++int nano_clock_watch_toggle(void)
++{
++    Nano7Link *l = live();
++    if (!l) return 0;
++    return mc_watch(l, false, llround(NSDate.date.timeIntervalSince1970 * 1000));
++}
++
++int nano_clock_watch_secondary(void)
++{
++    Nano7Link *l = live();
++    if (!l) return 0;
++    return mc_watch(l, true, llround(NSDate.date.timeIntervalSince1970 * 1000));
++}
++
++int nano_clock_setting(int key)
++{
++    Nano7Link *l = live();
++    if (!l || key < 0 || key >= NANO7_SETS) return NANO7_SET_UNKNOWN;
++    return l->g_set[key];
++}
++
++int nano_clock_setting_acked(void)
++{
++    Nano7Link *l = live();
++    return l && l->h_sseq == l->g_sack;
++}
++
++int nano_clock_setting_failed(void)
++{
++    Nano7Link *l = live();
++    return l && l->g_sfailed;
++}
++
++int nano_clock_set_toggle(int key, int on)
++{
++    Nano7Link *l = live();
++    if (!l || key < 0 || key >= NANO7_SETS) return 0;
++    if (l->g_set[key] != 0 && l->g_set[key] != 1) return 0;
++    int32_t v[NANO7_SETS];
++    for (int i = 0; i < NANO7_SETS; ++i) v[i] = NANO7_SET_UNKNOWN;
++    v[key] = on ? 1 : 0;
++    return mc_settings(l, v);
++}
++
+ void nano_modern_clock_present(UIViewController *presenter)
+ {
+     NanoModernClock *vc = [[NanoModernClock alloc] initWithStyle:UITableViewStyleInsetGrouped];

@@ -1,0 +1,238 @@
+--- modern_photos.m
++++ modern_photos.m
+@@ -3,12 +3,13 @@
+  * Full frames are real files: the iOS 5 on-demand helper cannot be spawned. */
+ #import <Foundation/Foundation.h>
+ #include "photo.h"
++#include <stdlib.h>
++#include <string.h>
+ #include <time.h>
+ 
+ #define PICK_LIMIT 64
+ 
+ @interface NanoPhotoBatch : NSObject {
+-@public
+     NSString *root, *uuid, *gen;
+     Photo photos[PICK_LIMIT];
+     int count;
+@@ -130,11 +131,174 @@
+ }
+ @end
+ 
++#import "nano_media_path.h"
++#import "../NanoExtras.h"
++
++static NanoPhotoBatch *photoBatch;
++
++static NSString *photoRoot(void)
++{
++    return nano_resolve_media_dir(NO, NULL);
++}
++
++int nano_extras_photo_count(void)
++{
++    NSString *root = photoRoot();
++    if (!root.length) return 0;
++    NSString *text = [NSString stringWithContentsOfFile:[root stringByAppendingPathComponent:@"manifest"]
++        encoding:NSUTF8StringEncoding error:NULL];
++    if (![text hasPrefix:@"N7MEDIA1 "]) return 0;
++    for (NSString *line in [text componentsSeparatedByString:@"\n"]) {
++        if ([line isEqual:@"end"]) break;
++        if (![line hasPrefix:@"file "]) continue;
++        NSArray *parts = [line componentsSeparatedByString:@"\t"];
++        NSString *guest = [parts[0] componentsSeparatedByString:@" "].lastObject;
++        if (![guest isEqual:@"/Photos/Thumbs/F1005_1.ithmb"]) continue;
++        NSArray *bits = [parts[0] componentsSeparatedByString:@" "];
++        if (bits.count < 2) return 0;
++        unsigned long long bytes = strtoull([bits[1] UTF8String], NULL, 10);
++        return (int)(bytes / PHOTO_SMALL);
++    }
++    return 0;
++}
++
++int nano_extras_photos_begin(void)
++{
++    nano_extras_photos_cancel();
++    photo_for_six(0);
++    NSString *root = photoRoot();
++    if (!root) return NANO_EX_FAIL;
++    [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:NULL];
++    photoBatch = [[NanoPhotoBatch alloc] initAt:root];
++    return photoBatch ? NANO_EX_OK : NANO_EX_FAIL;
++}
++
++int nano_extras_photos_add(const char *path)
++{
++    if (!photoBatch || !path) return NANO_EX_FAIL;
++    return [photoBatch add:[NSURL fileURLWithPath:[NSString stringWithUTF8String:path]]] ? NANO_EX_OK : NANO_EX_FAIL;
++}
++
++int nano_extras_photos_publish(void)
++{
++    if (!photoBatch) return NANO_EX_FAIL;
++    BOOL ok = [photoBatch publish];
++    [photoBatch release];
++    photoBatch = nil;
++    if (ok) [NSNotificationCenter.defaultCenter postNotificationName:@"NanoMediaPublished" object:nil];
++    return ok ? NANO_EX_OK : NANO_EX_FAIL;
++}
++
++void nano_extras_photos_cancel(void)
++{
++    if (!photoBatch) return;
++    [photoBatch release];
++    photoBatch = nil;
++}
++
++int nano_extras_photos_remove(void)
++{
++    NSString *root = photoRoot();
++    if (!root) return NANO_EX_FAIL;
++    NSFileManager *fm = NSFileManager.defaultManager;
++    [fm createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:NULL];
++    NSString *uuid = [[[NSUUID.UUID.UUIDString stringByReplacingOccurrencesOfString:@"-" withString:@""] lowercaseString] copy];
++    NSString *gen = [root stringByAppendingPathComponent:[@"gen-" stringByAppendingString:uuid]];
++    if (![fm createDirectoryAtPath:gen withIntermediateDirectories:NO attributes:nil error:NULL]) {
++        [uuid release];
++        return NANO_EX_FAIL;
++    }
++    NSString *dest = [root stringByAppendingPathComponent:@"manifest"];
++    BOOL published = NO;
++    @synchronized([NSFileManager class]) {
++        NSMutableString *m = [NSMutableString stringWithFormat:@"N7MEDIA1 %@\n", uuid];
++        NSString *tail = @"end\n";
++        if ([fm fileExistsAtPath:dest]) {
++            NSString *old = [NSString stringWithContentsOfFile:dest encoding:NSUTF8StringEncoding error:NULL];
++            NSArray *lines = [old componentsSeparatedByString:@"\n"];
++            if (![old hasPrefix:@"N7MEDIA1 "]) goto done;
++            NSUInteger end = [lines indexOfObject:@"end"];
++            if (end == NSNotFound) goto done;
++            tail = [[lines subarrayWithRange:NSMakeRange(end, lines.count-end)] componentsJoinedByString:@"\n"];
++            NSString *prev = [lines[0] substringFromIndex:9];
++            if (!prev.length || [prev containsString:@"/"]) goto done;
++            NSString *from = [root stringByAppendingPathComponent:[@"gen-" stringByAppendingString:prev]];
++            for (NSString *name in @[@"ids", @"lists", @"memos", @"base", @"art"]) {
++                NSString *src = [from stringByAppendingPathComponent:name];
++                if ([fm fileExistsAtPath:src] &&
++                    ![fm copyItemAtPath:src toPath:[gen stringByAppendingPathComponent:name] error:NULL]) goto done;
++            }
++            if (![fm copyItemAtPath:dest toPath:[gen stringByAppendingPathComponent:@"previous-manifest"] error:NULL])
++                goto done;
++            for (NSUInteger i = 1; i < end; ++i) {
++                NSString *line = lines[i];
++                NSString *guest = [line componentsSeparatedByString:@"\t"].firstObject;
++                if ([line isEqual:@"drop /Photos"] || [guest containsString:@" /Photos/"]) continue;
++                [m appendFormat:@"%@\n", line];
++            }
++        }
++        [m appendString:@"drop /Photos\n"];
++        [m appendString:tail];
++        published = [m writeToFile:dest atomically:YES encoding:NSUTF8StringEncoding error:NULL];
++    }
++done:
++    [uuid release];
++    if (!published) {
++        [fm removeItemAtPath:gen error:NULL];
++        return NANO_EX_FAIL;
++    }
++    [NSNotificationCenter.defaultCenter postNotificationName:@"NanoMediaPublished" object:nil];
++    return NANO_EX_OK;
++}
++
++int nano_extras_photos_six_write(const char *treeRoot, char **paths, int n)
++{
++    if (!treeRoot || n < 0 || n > PICK_LIMIT) return NANO_EX_FAIL;
++    if (n && !paths) return NANO_EX_FAIL;
++    photo_for_six(1);
++    NSString *root = [NSString stringWithUTF8String:treeRoot];
++    NSString *photos = [root stringByAppendingPathComponent:@"Photos"];
++    NSString *thumbs = [photos stringByAppendingPathComponent:@"Thumbs"];
++    NSFileManager *fm = NSFileManager.defaultManager;
++    [fm removeItemAtPath:photos error:NULL];
++    if (![fm createDirectoryAtPath:thumbs withIntermediateDirectories:YES attributes:nil error:NULL]) {
++        photo_for_six(0);
++        return NANO_EX_FAIL;
++    }
++    Photo recs[PICK_LIMIT];
++    memset(recs, 0, sizeof(recs));
++    FILE *large = fopen([thumbs stringByAppendingPathComponent:@"F1093_1.ithmb"].fileSystemRepresentation, "wb");
++    FILE *small = fopen([thumbs stringByAppendingPathComponent:@"F1092_1.ithmb"].fileSystemRepresentation, "wb");
++    int ok = large && small;
++    int count = 0;
++    for (int i = 0; ok && i < n; ++i) {
++        uint8_t thumb[PHOTO_SMALL];
++        Photo *p = &recs[count];
++        p->slot = count;
++        p->date = time(NULL);
++        if (photo_render(paths[i], &p->w, &p->h, thumb)) { ok = 0; break; }
++        uint8_t *frame = calloc(1, PHOTO6_BYTES);
++        if (!frame) { ok = 0; break; }
++        ok = !photo_frame(paths[i], p->w, p->h, frame) &&
++            fwrite(frame, PHOTO6_BYTES, 1, large) == 1 && fwrite(thumb, PHOTO_SMALL, 1, small) == 1;
++        free(frame);
++        if (ok) ++count;
++    }
++    if (large) ok = fclose(large) == 0 && ok;
++    if (small) ok = fclose(small) == 0 && ok;
++    if (ok && count) {
++        FILE *db = fopen([photos stringByAppendingPathComponent:@"Photo Database"].fileSystemRepresentation, "wb");
++        ok = db && !photo_db(db, count, recs, 0, NULL);
++        if (db) ok = fclose(db) == 0 && ok;
++    } else if (ok && !count) {
++        [fm removeItemAtPath:photos error:NULL];
++    }
++    photo_for_six(0);
++    return ok && (count || !n) ? NANO_EX_OK : NANO_EX_FAIL;
++}
++
+ #if TARGET_OS_IOS
+ #import "modern_photos.h"
+-#import "nano_media_path.h"
+-#import "se_bridge.h"
+-#import "nano6_disk.h"
+ #import <PhotosUI/PhotosUI.h>
+ 
+ @interface NanoPhotoPicker : NSObject <PHPickerViewControllerDelegate> {
+@@ -166,12 +330,14 @@
+     dispatch_async(dispatch_get_main_queue(), ^{
+         if (self->cancelled) return;
+         [self->progress dismissViewControllerAnimated:YES completion:^{
+-            NSString *message = ok ? @"已更新 Pixo OS 的相片清單。請稍候再打開 Photos。" :
++            NSString *message = ok ? @"已更新相片。稍候打開 Photos 即可看到。" :
+                 @"相片無法讀取或儲存，先前的清單已保留。";
+             UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"相片"
+                 message:message preferredStyle:UIAlertControllerStyleAlert];
+             [alert addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
+             [self->host presentViewController:alert animated:YES completion:nil];
++            /* A host that helps the nano mount it listens for this. */
++            if (ok) [NSNotificationCenter.defaultCenter postNotificationName:@"NanoMediaPublished" object:nil];
+             [pickerDelegate autorelease];
+             pickerDelegate = nil;
+         }];
+@@ -182,15 +348,7 @@
+     if (i == items.count) {
+         cancel.enabled = NO;
+         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+-            BOOL ok = [self->batch publish];
+-            if (ok && nano_se_model() == NANO_MODEL_NANO6) {
+-                NSString *root = self->batch->root;
+-                NSString *gen = self->batch->gen;
+-                NSString *err = n6ImportLibrary(root, gen);
+-                if (err) ok = NO;
+-                else nano_se_reload_nano6_disk([root stringByDeletingLastPathComponent]);
+-            }
+-            [self finish:ok];
++            [self finish:[self->batch publish]];
+         });
+         return;
+     }
+@@ -237,8 +395,7 @@
+             }];
+         [self->progress addAction:self->cancel];
+         [self->host presentViewController:self->progress animated:YES completion:^{
+-            BOOL six = nano_se_model() == NANO_MODEL_NANO6;
+-            NSString *root = nano_resolve_media_dir(six, NULL);
++            NSString *root = nano_resolve_media_dir(NO, NULL);
+             if (!root) { [self finish:NO]; return; }
+             [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:NULL];
+             self->batch = [[NanoPhotoBatch alloc] initAt:root];

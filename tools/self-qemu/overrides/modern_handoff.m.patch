@@ -1,0 +1,404 @@
+--- modern_handoff.m
++++ modern_handoff.m
+@@ -3,13 +3,38 @@
+  * setQueue, change shuffle/repeat or walk the queue by skipping tracks. */
+ #import "modern_handoff.h"
+ #import "nano_media_path.h"
+-#import "se_bridge.h"
++#import "../NanoExtras.h"
+ #import "link.h"
+ #import "audio.h"
+ #import <MediaPlayer/MediaPlayer.h>
+ #include "nano7_link.h"
+ 
++/* The simulator's stand-in for Music lives in the QEMU bridge. */
++#if TARGET_OS_SIMULATOR
++extern BOOL nano_qemu_fake_music_active(void);
++extern uint64_t nano_qemu_fake_music_pid(void);
++extern double nano_qemu_fake_music_pos(void);
++extern BOOL nano_qemu_fake_music_playing(void);
++extern double nano_qemu_fake_music_duration(uint64_t pid);
++extern void nano_qemu_fake_music_play(uint64_t pid, double pos);
++extern void nano_qemu_fake_music_pause(void);
++#else
++static inline BOOL nano_qemu_fake_music_active(void) { return 0; }
++static inline uint64_t nano_qemu_fake_music_pid(void) { return 0; }
++static inline double nano_qemu_fake_music_pos(void) { return 0; }
++static inline BOOL nano_qemu_fake_music_playing(void) { return 0; }
++static inline double nano_qemu_fake_music_duration(uint64_t pid) { return 0; }
++static inline void nano_qemu_fake_music_play(uint64_t pid, double pos) {}
++static inline void nano_qemu_fake_music_pause(void) {}
++#endif
++
++static BOOL fakeMusic(void) { return nano_qemu_fake_music_active(); }
++
+ static BOOL busy;
++static BOOL handoffProg;
++static int handoffStatus = NANO_HAND_IDLE;
++static int handoffResult = NANO_EX_OK;
++static int handoffCode = NANO_EX_FAIL;
+ 
+ static void later(void (^block)(void))
+ {
+@@ -19,17 +44,31 @@
+ 
+ static BOOL active(UIViewController *vc)
+ {
++    if (handoffProg)
++        return UIApplication.sharedApplication.applicationState == UIApplicationStateActive;
+     return vc.viewIfLoaded.window && UIApplication.sharedApplication.applicationState == UIApplicationStateActive;
+ }
+ 
+ static void finish(UIViewController *vc, NSString *message)
+ {
+     busy = NO;
++    if (handoffProg) {
++        handoffResult = message ? handoffCode : NANO_EX_OK;
++        handoffStatus = NANO_HAND_DONE;
++        handoffProg = NO;
++        return;
++    }
+     if (!message || !active(vc) || vc.presentedViewController) return;
+     UIAlertController *a = [UIAlertController alertControllerWithTitle:@"接續播放"
+         message:message preferredStyle:UIAlertControllerStyleAlert];
+     [a addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
+     [vc presentViewController:a animated:YES completion:nil];
++}
++
++static void fail(UIViewController *vc, int code, NSString *message)
++{
++    handoffCode = code;
++    finish(vc, message);
+ }
+ 
+ static BOOL validSong(MPMediaItem *item)
+@@ -48,12 +87,39 @@
+     return validSong(item) && item.persistentID == pid ? item : nil;
+ }
+ 
++static double songDuration(uint64_t pid, MPMediaItem *item)
++{
++    if (validSong(item)) return item.playbackDuration;
++    if (fakeMusic()) {
++        double d = nano_qemu_fake_music_duration(pid);
++        if (d > 0) return d;
++    }
++    return 0;
++}
++
++static uint64_t musicPid(MPMusicPlayerController *music)
++{
++    if (fakeMusic()) return nano_qemu_fake_music_pid();
++    return music.nowPlayingItem.persistentID;
++}
++
++static double musicPos(MPMusicPlayerController *music)
++{
++    if (fakeMusic()) return nano_qemu_fake_music_pos();
++    return music.currentPlaybackTime;
++}
++
++static BOOL musicPlaying(MPMusicPlayerController *music)
++{
++    if (fakeMusic()) return nano_qemu_fake_music_playing();
++    return music.playbackState == MPMusicPlaybackStatePlaying;
++}
++
+ /* Check the manifest that is actually published. QEMU checks its mounted
+  * generation independently before issuing its guest-side load. */
+ static NSSet *imported(void)
+ {
+-    BOOL six = nano_se_model() == NANO_MODEL_NANO6;
+-    NSString *root = nano_resolve_media_dir(six, NULL);
++    NSString *root = nano_resolve_media_dir(NO, NULL);
+     if (!root.length) return nil;
+     NSString *s = [NSString stringWithContentsOfFile:[root stringByAppendingPathComponent:@"manifest"]
+         encoding:NSUTF8StringEncoding error:NULL];
+@@ -83,6 +149,7 @@
+     unsigned count, index;
+     int repeat;
+     BOOL inserted;
++    double duration;
+ }
+ - (void)takeQueue:(int)left;
+ - (void)sendMusic:(int)left;
+@@ -97,9 +164,10 @@
+ 
+ - (BOOL)valid
+ {
+-    if (!active(host) || MPMediaLibrary.authorizationStatus != MPMediaLibraryAuthorizationStatusAuthorized ||
+-        nano_link_film()) {
+-        finish(host,nil);
++    if (!active(host) || nano_link_film() ||
++        (!fakeMusic() && MPMediaLibrary.authorizationStatus != MPMediaLibraryAuthorizationStatusAuthorized)) {
++        if (handoffProg) fail(host, nano_link_film() ? NANO_EX_FILM : NANO_EX_FAIL, @"x");
++        else finish(host,nil);
+         return NO;
+     }
+     return YES;
+@@ -112,32 +180,34 @@
+     unsigned ms = 0;
+     uint64_t pid = nano_link_song_at(&ms);
+     if (done < 0) {
+-        finish(host,@"Pixo OS 未能載入歌曲。請確認匯入的曲庫已更新。");
++        fail(host, NANO_EX_FAIL, @"Pixo OS 未能載入歌曲。請確認匯入的曲庫已更新。");
+         return;
+     }
+     if (done && target == pid && nano_link_playing() && fabs((double)ms-position)<2000) {
+-        if (music.nowPlayingItem.persistentID == target &&
+-            music.playbackState == MPMusicPlaybackStatePlaying) [music pause];
++        if (musicPid(music) == target && musicPlaying(music)) {
++            if (fakeMusic()) nano_qemu_fake_music_pause();
++            else [music pause];
++        }
+         finish(host,nil);
+     } else if (left) {
+         later(^{ [self verifyGuest:left-1]; });
+-    } else finish(host,@"未能確認 Pixo OS 的播放位置。請檢查兩邊的播放器。");
++    } else fail(host, NANO_EX_TIMEOUT, @"未能確認 Pixo OS 的播放位置。請檢查兩邊的播放器。");
+ }
+ 
+ - (void)sendGuest:(int)left
+ {
+     if (![self valid]) return;
+     unsigned ms;
+-    if (music.nowPlayingItem.persistentID != target || nano_link_song_at(&ms) != original ||
+-        !nano_handoff_position(music.currentPlaybackTime,track.playbackDuration,&position)) {
+-        finish(host,@"曲目或播放位置已變更，請重新選擇接續播放。");
++    if (musicPid(music) != target || nano_link_song_at(&ms) != original ||
++        !nano_handoff_position(musicPos(music), duration, &position)) {
++        fail(host, NANO_EX_CHANGED, @"曲目或播放位置已變更，請重新選擇接續播放。");
+         return;
+     }
+     if (nano_link_play_songs(queue,count,index,position,repeat,1)) {
+         later(^{ [self verifyGuest:120]; });
+     } else if (left) {
+         later(^{ [self sendGuest:left-1]; });
+-    } else finish(host,@"Pixo OS 正忙，請稍後再試。");
++    } else fail(host, NANO_EX_BUSY, @"Pixo OS 正忙，請稍後再試。");
+ }
+ 
+ - (void)takeQueue:(int)left
+@@ -146,19 +216,19 @@
+     int n = nano_link_songs(queue,&index,&repeat);
+     if (n < 0 && left) { later(^{ [self takeQueue:left-1]; }); return; }
+     if (n < 0 || (!n && original) || (n && (index >= (unsigned)n || queue[index] != original))) {
+-        finish(host,@"讀不到完整的 Pixo OS 播放佇列，已保留原狀。");
++        fail(host, NANO_EX_QUEUE, @"讀不到完整的 Pixo OS 播放佇列，已保留原狀。");
+         return;
+     }
+     count = (unsigned)n;
+     // QEMU filters missing IDs, which would silently shorten an old queue.
+     for (unsigned i=0;i<count;++i) {
+         if (![known containsObject:@(queue[i])]) {
+-            finish(host,@"原佇列有歌曲已不在目前曲庫。為保留原佇列，未接播。");
++            fail(host, NANO_EX_NOT_IN_LIBRARY, @"原佇列有歌曲已不在目前曲庫。為保留原佇列，未接播。");
+             return;
+         }
+     }
+     if (!nano_handoff_insert(queue,&count,&index,NANO7_LINK_SONGS,target)) {
+-        finish(host,@"Pixo OS 佇列已滿。");
++        fail(host, NANO_EX_QUEUE, @"Pixo OS 佇列已滿。");
+         return;
+     }
+     [self sendGuest:20];
+@@ -167,15 +237,15 @@
+ - (void)verifyMusic:(int)left
+ {
+     if (![self valid]) return;
+-    if (music.nowPlayingItem.persistentID != target) {
+-        finish(host,@"「音樂」已切換曲目，未再調整位置。");
+-        return;
+-    }
+-    if (music.playbackState == MPMusicPlaybackStatePlaying &&
+-        fabs(music.currentPlaybackTime - position/1000.0) < 2) {
++    if (musicPid(music) != target) {
++        fail(host, NANO_EX_CHANGED, @"「音樂」已切換曲目，未再調整位置。");
++        return;
++    }
++    if (musicPlaying(music) &&
++        fabs(musicPos(music) - position/1000.0) < 2) {
+         finish(host,nil);
+     } else if (left) later(^{ [self verifyMusic:left-1]; });
+-    else finish(host,@"無法確認「音樂」的播放位置，請開啟「音樂」查看。");
++    else fail(host, NANO_EX_TIMEOUT, @"無法確認「音樂」的播放位置，請開啟「音樂」查看。");
+ }
+ 
+ - (void)sendMusic:(int)left
+@@ -183,25 +253,35 @@
+     if (![self valid]) return;
+     unsigned ms;
+     uint64_t pid = nano_link_song_at(&ms);
+-    if (target != pid || ms >= track.playbackDuration*1000) {
+-        finish(host,@"Pixo OS 的曲目已切換或播放結束。");
+-        return;
+-    }
+-    uint64_t current = music.nowPlayingItem.persistentID;
++    if (target != pid || ms >= duration*1000) {
++        fail(host, NANO_EX_CHANGED, @"Pixo OS 的曲目已切換或播放結束。");
++        return;
++    }
++    uint64_t current = musicPid(music);
+     if (current != original && current != target) {
+-        finish(host,@"「音樂」已切換曲目，請重新選擇接續播放。");
++        fail(host, NANO_EX_CHANGED, @"「音樂」已切換曲目，請重新選擇接續播放。");
+         return;
+     }
+     if (nano_link_playing()) {
+         if (left) later(^{ [self sendMusic:left-1]; });
+-        else finish(host,@"Pixo OS 尚未暫停，未開始接播。");
++        else fail(host, NANO_EX_TIMEOUT, @"Pixo OS 尚未暫停，未開始接播。");
+         return;
+     }
+     if (current == target) {
+         position = ms;
+         nano_audio_release();
+-        music.currentPlaybackTime = position/1000.0;
+-        [music play];
++        if (fakeMusic()) nano_qemu_fake_music_play(target, position/1000.0);
++        else {
++            music.currentPlaybackTime = position/1000.0;
++            [music play];
++        }
++        later(^{ [self verifyMusic:30]; });
++        return;
++    }
++    if (fakeMusic()) {
++        position = ms;
++        nano_audio_release();
++        nano_qemu_fake_music_play(target, ms/1000.0);
+         later(^{ [self verifyMusic:30]; });
+         return;
+     }
+@@ -219,10 +299,10 @@
+             later(^{
+                 if (![self valid]) return;
+                 unsigned pos;
+-                uint64_t item = music.nowPlayingItem.persistentID;
++                uint64_t item = musicPid(music);
+                 if (nano_link_song_at(&pos) != target || nano_link_playing() ||
+                     (item != original && item != target)) {
+-                    finish(host,@"曲目已變動。請在「音樂」檢查下一首。");
++                    fail(host, NANO_EX_CHANGED, @"曲目已變動。請在「音樂」檢查下一首。");
+                     return;
+                 }
+                 nano_audio_release();
+@@ -233,32 +313,45 @@
+         }
+     }
+     if (left) later(^{ [self sendMusic:left-1]; });
+-    else finish(host,@"已送出插播要求，但未確認「音樂」已選到此曲。請查看「接著播放」。");
++    else fail(host, NANO_EX_TIMEOUT, @"已送出插播要求，但未確認「音樂」已選到此曲。請查看「接著播放」。");
+ }
+ @end
+ 
+ static void transfer(UIViewController *vc, BOOL toMusic)
+ {
+-    if (!active(vc) || busy) return;
++    if (!active(vc) || busy) {
++        if (handoffProg) fail(vc, busy ? NANO_EX_BUSY : NANO_EX_FAIL, @"x");
++        return;
++    }
+     busy = YES;
+-    if (nano_link_film()) { finish(vc,@"請先離開影片播放畫面。"); return; }
++    if (nano_link_film()) { fail(vc, NANO_EX_FILM, @"請先離開影片播放畫面。"); return; }
+     NanoSongTransfer *t = [[[NanoSongTransfer alloc] init] autorelease];
+     t->host = [vc retain];
+     t->music = [MPMusicPlayerController.systemMusicPlayer retain];
+     unsigned ms = 0;
+     uint64_t guest = nano_link_song_at(&ms);
+-    MPMediaItem *item = t->music.nowPlayingItem;
+-    t->original = toMusic ? item.persistentID : guest;
+-    t->target = toMusic ? guest : item.persistentID;
++    MPMediaItem *item = fakeMusic() ? nil : t->music.nowPlayingItem;
++    uint64_t hostPid = fakeMusic() ? musicPid(t->music) : item.persistentID;
++    t->original = toMusic ? hostPid : guest;
++    t->target = toMusic ? guest : hostPid;
+     t->track = [(toMusic ? lookup(guest) : item) retain];
+     t->known = [imported() retain];
+-    if (!validSong(t->track) || ![t->known containsObject:@(t->target)]) {
+-        finish(vc,@"請先同步音樂曲庫到 Pixo OS，再選擇接續播放。");
++    t->duration = songDuration(t->target, toMusic ? t->track : item);
++    if (!t->target) {
++        fail(vc, NANO_EX_NO_SONG, toMusic ? @"請先在 iPod 上播放一首歌。" : @"請先在「音樂」播放一首歌。");
++        return;
++    }
++    if (![t->known containsObject:@(t->target)]) {
++        fail(vc, NANO_EX_NOT_IN_LIBRARY, @"請先同步音樂曲庫到 Pixo OS，再選擇接續播放。");
++        return;
++    }
++    if (t->duration <= 0) {
++        fail(vc, NANO_EX_NOT_IN_LIBRARY, @"「音樂」資料庫裡沒有這首歌，無法接續播放。");
+         return;
+     }
+     if (toMusic) {
+-        if (item && !item.persistentID) {
+-            finish(vc,@"無法確認目前的「音樂」佇列。");
++        if (!fakeMusic() && item && !item.persistentID) {
++            fail(vc, NANO_EX_FAIL, @"無法確認目前的「音樂」佇列。");
+             return;
+         }
+         if (nano_link_playing()) nano_link_pause();
+@@ -273,16 +366,16 @@
+ void nano_modern_handoff_menu(UIViewController *vc, UIView *anchor)
+ {
+     if (busy || !active(vc)) return;
+-    if (MPMediaLibrary.authorizationStatus != MPMediaLibraryAuthorizationStatusAuthorized) {
++    if (!fakeMusic() && MPMediaLibrary.authorizationStatus != MPMediaLibraryAuthorizationStatusAuthorized) {
+         if (MPMediaLibrary.authorizationStatus == MPMediaLibraryAuthorizationStatusNotDetermined) {
+             [MPMediaLibrary requestAuthorization:^(MPMediaLibraryAuthorizationStatus status) {
+                 dispatch_async(dispatch_get_main_queue(), ^{
+                     if (status == MPMediaLibraryAuthorizationStatusAuthorized)
+                         nano_modern_handoff_menu(vc,anchor);
+-                    else finish(vc,@"尚未取得媒體資料庫權限。");
++                    else fail(vc, NANO_EX_DENIED, @"尚未取得媒體資料庫權限。");
+                 });
+             }];
+-        } else finish(vc,@"請在 iOS「設定」允許取用媒體資料庫。");
++        } else fail(vc, NANO_EX_DENIED, @"請在 iOS「設定」允許取用媒體資料庫。");
+         return;
+     }
+     UIAlertController *a = [UIAlertController alertControllerWithTitle:@"接續播放"
+@@ -299,3 +392,42 @@
+     a.popoverPresentationController.sourceRect = anchor.bounds;
+     [vc presentViewController:a animated:YES completion:nil];
+ }
++
++int nano_handoff_needs_library(void)
++{
++    return !fakeMusic() &&
++        MPMediaLibrary.authorizationStatus != MPMediaLibraryAuthorizationStatusAuthorized;
++}
++
++int nano_handoff_direction(void)
++{
++    if (nano_link_film() || nano_handoff_needs_library()) return NANO_HAND_NONE;
++    unsigned ms = 0;
++    uint64_t guest = nano_link_song_at(&ms);
++    MPMusicPlayerController *music = MPMusicPlayerController.systemMusicPlayer;
++    uint64_t hostPid = fakeMusic() ? musicPid(music) : music.nowPlayingItem.persistentID;
++    if (!guest && !hostPid) return NANO_HAND_NONE;
++    NSSet *known = imported();
++    /* Only songs both sides have: files added from Files have no counterpart. */
++    BOOL guestHas = guest && [known containsObject:@(guest)] && songDuration(guest, fakeMusic() ? nil : lookup(guest)) > 0;
++    BOOL hostHas = hostPid && hostPid != guest && [known containsObject:@(hostPid)];
++    if (guestHas && nano_link_playing()) return NANO_HAND_TO_MUSIC;
++    if (hostHas) return NANO_HAND_TO_IPOD;
++    if (guestHas) return NANO_HAND_TO_MUSIC;
++    return NANO_HAND_NONE;
++}
++
++int nano_handoff_start(int toMusic)
++{
++    if (busy) return NANO_EX_BUSY;
++    if (!fakeMusic() && MPMediaLibrary.authorizationStatus != MPMediaLibraryAuthorizationStatusAuthorized)
++        return NANO_EX_DENIED;
++    handoffProg = YES;
++    handoffStatus = NANO_HAND_WORK;
++    handoffResult = NANO_EX_OK;
++    transfer(nil, toMusic ? YES : NO);
++    return NANO_EX_OK;
++}
++
++int nano_handoff_status(void) { return handoffStatus; }
++int nano_handoff_result(void) { return handoffResult; }
