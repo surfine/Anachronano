@@ -87,7 +87,7 @@ if opt.layout:
     restored = request('layout',{'toggle':True})
     print(regular,other,restored)
     if (regular!=restored or {tuple(r['lcd_px']) for r in [regular,other]}!=sizes or
-        any(r['edges']!=4 or r['buttons']!=7 for r in [regular,other])):
+        any(r['edges']!=4 or r['buttons']!=8 for r in [regular,other])):
         raise RuntimeError('LCD size or hit-test failure')
 before = screenshot('before')
 if opt.tap:

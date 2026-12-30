@@ -300,33 +300,71 @@ def build_macos(args: argparse.Namespace) -> None:
     say(f"macOS build complete: {target_qemu} and {out_dir / 'Anachronano.app'}")
 
 
+MACOS_LAUNCHER = """#!/bin/sh
+# Anachronano macOS launcher
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+export ANACHRONANO_BUNDLE="$HERE/Resources"
+[ -n "$ANACHRONANO_QEMU" ] || export ANACHRONANO_QEMU="$HERE/Resources/bin/qemu-system-arm"
+PY=""
+if [ -x "$HERE/Resources/python/bin/python3" ]; then
+  PY="$HERE/Resources/python/bin/python3"
+else
+  for candidate in /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+    if [ -x "$candidate" ]; then PY="$candidate"; break; fi
+  done
+  if [ -z "$PY" ] && [ -x /usr/bin/python3 ] && /usr/bin/xcode-select -p >/dev/null 2>&1; then
+    PY=/usr/bin/python3
+  fi
+fi
+if [ -z "$PY" ]; then
+  /usr/bin/osascript -e 'display dialog "Anachronano needs Python 3. Install it from python.org, then open Anachronano again." buttons {"OK"} default button 1 with icon caution' >/dev/null 2>&1 &
+  exit 1
+fi
+exec "$PY" "$HERE/Resources/app/nano6.py" "$@"
+"""
+
+
 def package_macos_app(out_dir: Path, desktop_dir: Path, qemu_bin: Path) -> None:
+    """Build a self-contained Anachronano.app: the app carries the QEMU binary,
+    the native UI and volume helpers, and nano6.py, so it runs from /Applications
+    without the source tree. Firmware and saved state live in
+    ~/Library/Application Support/Anachronano."""
     app = out_dir / "Anachronano.app"
     contents = app / "Contents"
     macos_dir = contents / "MacOS"
     res_dir = contents / "Resources"
+    app_dir = res_dir / "app"
+    bin_dir = res_dir / "bin"
     if app.exists():
         shutil.rmtree(app)
     macos_dir.mkdir(parents=True)
-    res_dir.mkdir(parents=True)
+    app_dir.mkdir(parents=True)
+    bin_dir.mkdir(parents=True)
 
     launcher = macos_dir / "Anachronano"
-    launcher.write_text(
-        f"""#!/bin/sh
-# Anachronano macOS desktop launcher
-HERE="$(cd "$(dirname "$0")/.." && pwd)"
-ROOT="{ROOT}"
-exec /usr/bin/python3 "{desktop_dir / 'nano6.py'}" "$@"
-""",
-        encoding="utf-8",
-    )
+    launcher.write_text(MACOS_LAUNCHER, encoding="utf-8")
     launcher.chmod(0o755)
+
+    say("packaging Anachronano.app (self-contained)...")
+    apfs_clone(qemu_bin, bin_dir / "qemu-system-arm")
+    for name in ("nano6.py", "nano6-ui", "nano6-volume"):
+        src = desktop_dir / name
+        if not src.is_file():
+            raise SystemExit(f"Missing {src}; build the macOS target first")
+        shutil.copy2(src, app_dir / name)
+    bundled_python = ROOT / "build/macos/python"
+    if (bundled_python / "bin/python3").is_file():
+        apfs_clone(bundled_python, res_dir / "python")
+    subprocess.run(["xattr", "-cr", str(res_dir)], check=False)
+    for rel in ("bin/qemu-system-arm", "app/nano6-ui", "app/nano6-volume"):
+        run(["codesign", "--force", "--sign", "-", str(res_dir / rel)], check=False)
+
     plist = {
         "CFBundleName": "Anachronano",
         "CFBundleDisplayName": "Anachronano",
         "CFBundleIdentifier": "org.anachronano.desktop",
-        "CFBundleVersion": "1.0",
-        "CFBundleShortVersionString": "1.0",
+        "CFBundleVersion": "7",
+        "CFBundleShortVersionString": "1.0.1",
         "CFBundleExecutable": "Anachronano",
         "CFBundlePackageType": "APPL",
         "LSMinimumSystemVersion": "14.0",
@@ -336,7 +374,26 @@ exec /usr/bin/python3 "{desktop_dir / 'nano6.py'}" "$@"
         plistlib.dump(plist, f)
     icon = ROOT / "ios/Icon@2x.png"
     if icon.is_file():
-        shutil.copy2(icon, res_dir / "AppIcon.png")
+        shutil.copyfile(icon, res_dir / "AppIcon.png")
+    if icon.is_file() and shutil.which("sips") and shutil.which("iconutil"):
+        iconset = res_dir / "Anachronano.iconset"
+        iconset.mkdir(exist_ok=True)
+        for px in (16, 32, 128, 256, 512):
+            for scale, suffix in ((1, ""), (2, "@2x")):
+                subprocess.run(["sips", "-z", str(px * scale), str(px * scale), str(icon),
+                                "--out", str(iconset / f"icon_{px}x{px}{suffix}.png")],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        subprocess.run(["iconutil", "-c", "icns", str(iconset), "--out", str(res_dir / "AppIcon.icns")],
+                       check=False)
+        shutil.rmtree(iconset, ignore_errors=True)
+    if (res_dir / "AppIcon.icns").is_file():
+        with (contents / "Info.plist").open("rb") as f:
+            p = plistlib.load(f)
+        p["CFBundleIconFile"] = "AppIcon.icns"
+        with (contents / "Info.plist").open("wb") as f:
+            plistlib.dump(p, f)
+    subprocess.run(["xattr", "-cr", str(app)], check=False)
+    run(["codesign", "--force", "--sign", "-", str(app)], check=False)
 
 
 def build_ios_se(args: argparse.Namespace) -> None:
@@ -690,6 +747,8 @@ def cmd_setup(args: argparse.Namespace) -> int:
     if rc == 0 and not (ROOT / "build/macos/bin/qemu-system-arm").is_file():
         print("\nNext step on macOS:")
         print(f"  ./anachronano build macos && ./anachronano run --model {model}")
+        print("  Already have the release app? Copy this folder into")
+        print("  ~/Library/Application Support/Anachronano/firmware/ and open Anachronano.app.")
     return rc
 
 
@@ -779,7 +838,9 @@ def cmd_firmware_build(args: argparse.Namespace) -> int:
         if args.pack:
             (out_dir / nand_name).replace(out_dir / "nand-full2.bin")
         say(f"\nReady! Copy {out_dir} contents to:")
-        say("  - iPhone Files app: Files › Nano › nano6")
+        say("  - macOS app: ~/Library/Application Support/Anachronano/firmware/ (then open Anachronano.app)")
+        say("  - iOS 27 app (Anachronano): Files › On My iPhone › Anachronano › NanoQEMU6")
+        say("  - iPhone SE and iPod touch 4 (Nano): Files › Nano › nano6")
         say(f"  - Or launch on macOS: ./anachronano run --model nano6 --dir {out_dir}")
     else:
         # nano 7G: extract official Firmware.MSE + N31.bootloader.rb3
@@ -831,7 +892,9 @@ def cmd_firmware_build(args: argparse.Namespace) -> int:
                 nand_cmd += ["--data-dir", str(Path(args.apps_dir).resolve())]
             run(nand_cmd)
         say(f"\nReady! Copy {out_dir} contents to:")
-        say("  - iPhone Files app: Files › Nano › nano")
+        say("  - macOS app: ~/Library/Application Support/Anachronano/firmware/ (then open Anachronano.app)")
+        say("  - iOS 27 app (Anachronano): Files › On My iPhone › Anachronano › NanoQEMU")
+        say("  - iPhone SE and iPod touch 4 (Nano): Files › Nano › nano")
         say(f"  - Or launch on macOS: ./anachronano run --model nano7 --dir {out_dir}")
 
     return verify_firmware_dir(out_dir, model)

@@ -29,7 +29,7 @@ Anachronano includes no third-party binaries or themes. Download packages from e
 
 ## Custom plugin slots
 
-To add a plugin slot without rebuilding the app, drop a JSON file in `Documents/nano/plugins/<id>.json` (nano 7G) or `Documents/nano6/plugins/<id>.json` (nano 6G):
+In the SE and iPod touch 4 apps, a plugin slot can be added without rebuilding: drop a JSON file in `Documents/nano/plugins/<id>.json` (nano 7G) or `Documents/nano6/plugins/<id>.json` (nano 6G):
 
 ```json
 {

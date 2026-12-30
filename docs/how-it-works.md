@@ -48,6 +48,6 @@ On iOS 15+, `NanoOnSE` bridges Pixo OS to iOS through shared memory (`link.shm` 
 | Audio, Lock Screen & AirPods | Now Playing card (title, artist, artwork, position), remote controls, Apple Music proxy, handoff | Live audio output, Lock Screen Now Playing status |
 | Music, photos & videos | Virtual FAT mount (`NANO7_MEDIA`) for music, playlists, artwork, photos, videos | Builds and hot-reloads signed `volume.fat` with music, artwork, and photos |
 | Voice memos & Fitness | Live microphone input; exports `.m4a` memos and `.xml` workouts to Files; 50 Hz CoreMotion accelerometer | Exports `.m4a` memos and `.xml` workouts from `nand.n6ov` to Files |
-| Contacts, Calendar, Reminders, Notes | Two-way sync via `CNContactStore`, `EKEventStore`, and `Files › Nano Notes` (write-back opt-in) | Not present in nano 6G firmware |
+| Contacts, Calendar, Reminders, Notes | Two-way sync via `CNContactStore`, `EKEventStore`, and the `Nano Notes` folder in Files (write-back opt-in) | Not present in nano 6G firmware |
 
 On iPod touch 4 (iOS 5.1), `pixosync` opens copies of iOS's library databases read-only (never modifying live files) and writes Pixo OS databases, artwork, and thumbnails onto the virtual iPod disk. Changes made inside Pixo OS queue up and write back only when write-back is enabled.

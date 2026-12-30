@@ -6,6 +6,8 @@ English | [简体中文](what-you-need.zh-CN.md)
 
 Anachronano includes no Apple firmware. Because Apple encrypts iPod nano firmware with a hardware key built into each chip, you connect your own iPod nano to your Mac once so `./anachronano setup` can read its 64 KiB boot ROM and decrypt Apple's official firmware. This process is read-only and leaves your iPod's music and settings untouched.
 
+Using a release download? You still run this wizard once to create the firmware folder; the build tools in [Build](build.md) are not needed for it (except `arm-none-eabi-gcc` for nano 6G).
+
 ## Before you start
 
 1. Download [wInd3x](https://github.com/freemyipod/wInd3x) and place the binary at `build/tools/wInd3x` (or anywhere on your `PATH`).
@@ -58,11 +60,17 @@ When setup finishes, unplug your iPod (or leave it plugged in) and hold the same
 
 ## Where the finished files go
 
-| Target | What to do |
+`setup` writes `build/firmware/nano7/out/` and/or `build/firmware/nano6/out/`. Copy the **contents** of that folder (not the folder itself) where your app looks for it:
+
+| Target | Where the files go |
 | --- | --- |
-| macOS | Run `./anachronano build macos && ./anachronano run --model nano6` (or `nano7`). |
-| iPhone (nano 6G) | Copy `build/firmware/nano6/out/` to Files › Nano › `nano6`. |
-| iPhone (nano 7G) | Copy `build/firmware/nano7/out/` to Files › Nano › `nano`. |
+| macOS app (`Anachronano.app`, from Releases or `./anachronano build macos`) | `~/Library/Application Support/Anachronano/firmware/` — put the nano 7G files and the nano 6G files in this one folder, then open the app and pick the model. Saved states are kept in `~/Library/Application Support/Anachronano/state7` and `state`. |
+| `./anachronano run` from the source checkout | Nothing to copy: it reads `build/firmware/nano7/out/` and `build/firmware/nano6/out/` directly. |
+| iPhone on iOS 27.1+, Anachronano app | nano 7G: Files › On My iPhone › Anachronano › `NanoQEMU`; nano 6G: Files › On My iPhone › Anachronano › `NanoQEMU6`. |
+| iPhone SE, Nano app | nano 7G: Files › On My iPhone › Nano › `nano`; nano 6G: Files › On My iPhone › Nano › `nano6`. |
+| iPod touch 4 (built from source) | nano 7G: `Documents/nano`, nano 6G: `Documents/nano6` in the app's data folder (the app names the missing files if they are not there). See [Build](build.md). |
+
+For the iPhone rows, if Files has no folder with that name yet, create it first.
 
 ## Manual build (if you already have decrypted `.dec` files)
 

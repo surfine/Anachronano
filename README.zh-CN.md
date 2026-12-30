@@ -19,13 +19,62 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
 
 如果只想在 iPhone 或 Apple Watch 上听音乐，可以从 App Store 下载 [ClioPod](https://apps.apple.com/us/app/cliopod/id6849781247)，无需准备固件。
 
-## 快速开始
+## 安装发布版
+
+macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.com/surfine/Anachronano/releases/latest) 页面。iPod touch 4 只能从源码构建。
+
+发布包不含 Apple 固件。首次启动之前，先在自己的 Mac 上用你自己的 iPod nano 生成一次启动目录：
+
+1. 把 [wInd3x](https://github.com/freemyipod/wInd3x) 放进本仓库的 `build/tools/wInd3x`（或放在 `PATH` 里）。
+2. 运行向导，按[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)操作：
+   ```sh
+   ./anachronano setup
+   ```
+   输入 `6` 或 `7`。它会生成 `build/firmware/nano7/out/` 和/或 `build/firmware/nano6/out/`。nano 7G 目录不需要构建工具；nano 6G 目录还需要 `arm-none-eabi-gcc`（`brew install arm-none-eabi-gcc`）。
+
+然后按设备安装：
+
+### macOS（Apple Silicon，macOS 14 及以上）
+
+1. 下载 `Anachronano-macOS.zip`，解压后把 `Anachronano.app` 拖进“应用程序”。
+2. 把 `build/firmware/nano7/out/` 和/或 `build/firmware/nano6/out/` 里的文件复制到 `~/Library/Application Support/Anachronano/firmware/`（在访达里按“前往 › 前往文件夹”）。
+3. 打开 Anachronano.app，选择 iPod nano 7G 或 6G。第一次启动需要右键选“打开”，因为 App 只做了本地签名，没有经过公证。
+
+存档放在 `~/Library/Application Support/Anachronano/`。
+
+### iPhone（iOS 27.1 及以上）
+
+TrollStore 用 `Anachronano-iOS27.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 用 `Anachronano-iOS27.ipa`。装好后把固件放进“文件”：
+
+- nano 7G：文件 › 我的 iPhone › Anachronano › `NanoQEMU`
+- nano 6G：文件 › 我的 iPhone › Anachronano › `NanoQEMU6`
+
+### iPhone SE（iOS 15 至 27）
+
+TrollStore 用 `NanoOnSE.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 用 `NanoOnSE.ipa`，也可以装 `NanoOnSE.deb`。App 名称为 Nano。把固件放进“文件”：
+
+- nano 7G：文件 › 我的 iPhone › Nano › `nano`
+- nano 6G：文件 › 我的 iPhone › Nano › `nano6`
+
+### iPod touch 4（iOS 5.1）
+
+没有现成安装包，需要从源码构建：[构建指南](docs/build.zh-CN.md#ipod-touch-4armv7ios-51)。
+
+### 校验下载
+
+每个发布版都附带 `SHA256SUMS`。在下载文件所在的目录运行：
+
+```sh
+shasum -a 256 -c SHA256SUMS
+```
+
+## 从源码构建
 
 你需要一台 Mac、一台你自己的真机 iPod nano 6G 或 7G（仅需进入 DFU 模式解密 Apple 官方固件，不会修改或清空你的 iPod 数据），以及 [wInd3x](https://github.com/freemyipod/wInd3x)。
 
 1. 在 Mac 上安装构建依赖：
    ```sh
-   brew install pkg-config meson ninja glib pixman arm-none-eabi-gcc
+   brew install pkg-config meson ninja glib pixman arm-none-eabi-gcc xcodegen
    ```
 2. 运行交互式向导。它会自动下载 Apple 官方固件、提示如何按键进入 DFU 模式、通过 USB 自动检测 DFU、完成解密并生成启动目录：
    ```sh
@@ -36,19 +85,20 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
    ./anachronano build macos
    ./anachronano run --model nano6    # 或 --model nano7
    ```
+4. 构建 iPhone 安装包：iOS 27.1 及以上用 `./anachronano build ios-27`，iOS 15 至 27 用 `./anachronano build ios-se`。按“安装发布版”里的方式安装，再把 `setup` 生成的目录放进 App 的文件目录。
 
-想在 iPhone 上运行，执行 `./anachronano build ios-27`（iOS 27）或 `./anachronano build ios-se`（iOS 15–27 的 SE 包），通过 **LiveContainer**、**TrollStore**、**SideStore**、**AltStore** 或 **Sideloadly** 安装，再把向导输出的固件放进 App 的文件目录。iOS 27 使用 `NanoQEMU` 和 `NanoQEMU6`。SE 和 iPod touch 4 使用 `nano` 和 `nano6`。
+详细的 DFU 按键图解、常见问题和每个目标对应的目录见[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)。
 
-详细的 DFU 按键图解与常见问题见[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)。
-
-## 支持的平台
+## 支持的平台与性能
 
 | 平台 | 安装方式 | 支持机型 | 性能 |
 | --- | --- | --- | --- |
-| macOS（Apple Silicon / Intel） | `./anachronano run` 或 `build/macos/Anachronano.app` | nano 6G、nano 7G | 未在统一源码树上重测 |
-| iPod touch 4（iOS 5.1） | 越狱 + SSH（`./anachronano build touch4`） | nano 6G、nano 7G | 未在统一源码树上重测 |
-| iPhone SE 第一代（iOS 15.8.8） | TrollStore（`NanoOnSE.tipa`） | nano 7G、nano 6G | 未在统一源码树上重测 |
-| iPhone 18 Pro（iOS 27） | LiveContainer / SideStore / AltStore（`Anachronano-iOS27.ipa`）或 TrollStore（`.tipa`） | nano 7G、nano 6G | 未在统一源码树上重测 |
+| macOS（发布版仅 Apple Silicon；Intel 从源码构建） | `Anachronano-macOS.zip`、`build/macos/Anachronano.app` 或 `./anachronano run` | nano 6G、nano 7G | 打包后的 App 能让两款机型启动到主屏 |
+| iPhone SE 第一代（iOS 15.8.8） | `NanoOnSE.tipa`、`.ipa` 或 `.deb` | nano 7G、nano 6G | 用 JIT 时从存档启动到主屏约 0.4 秒 |
+| iOS 27.1 及以上的 iPhone（在 iOS 27 模拟器中测量） | `Anachronano-iOS27.tipa` 或 `.ipa` | nano 7G、nano 6G | 空闲占用 7–8% CPU；启动 4.5 秒；菜单与翻页 46–60 fps；音乐 21 fps |
+| iPod touch 4（iOS 5.1） | 从源码构建；越狱 + SSH | nano 7G、nano 6G | 翻页、列表和音乐 40–60 fps；原厂 App 刚打开的一瞬间会短暂掉帧 |
+
+iOS 27 的数字来自 iOS 27 模拟器，模拟器里 App 可以使用 JIT。在真机 iPhone 上 App 走 TCTI 解释执行，这一版没有对真机做性能测量。
 
 ## 主要功能
 
@@ -64,13 +114,14 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
 - 通讯录、日历、提醒事项和备忘录中的中文显示为拼音，省略重音和表情符号；通讯录只能在 iOS 中删除。
 - 未测试真机 AirPods，也未测试通过 USB 与 iTunes 或 Finder 同步。
 - 没有 App Store 版本。
+- macOS 下载版仅支持 Apple Silicon，且没有经过公证；Intel Mac 请从源码构建。
 - 本仓库不含 Apple 固件、磁盘映像或第三方自制 App。
 
 ## 文档
 
 | 页面 | 内容 |
 | --- | --- |
-| [准备固件与 DFU 指南](docs/what-you-need.zh-CN.md) | 如何进入和退出 DFU 模式、交互式向导与文件存放路径 |
+| [准备固件与 DFU 指南](docs/what-you-need.zh-CN.md) | 如何进入和退出 DFU 模式、交互式向导与固件文件放置位置 |
 | [构建指南](docs/build.zh-CN.md) | macOS、iPhone SE、iOS 27 和 iPod touch 4 编译步骤 |
 | [插件与文件管理](docs/ecosystem.zh-CN.md) | 管理虚拟 iPod 文件与编写自定义插件描述 |
 | [工作原理](docs/how-it-works.zh-CN.md) | 架构、QEMU 机器模型与 iOS 子系统 |

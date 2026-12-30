@@ -15,7 +15,12 @@ import tempfile
 import time
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+# Inside Anachronano.app the launcher sets ANACHRONANO_BUNDLE to Contents/Resources.
+# Then the app is self-contained: the helpers live next to this file, and firmware
+# and saved state live under ~/Library/Application Support/Anachronano.
+BUNDLE = Path(os.environ['ANACHRONANO_BUNDLE']) if os.environ.get('ANACHRONANO_BUNDLE') else None
+ROOT = HERE.parents[1] if not BUNDLE else BUNDLE
+APP_SUPPORT = (Path.home() / 'Library/Application Support/Anachronano') if BUNDLE else None
 
 def _pick_first(*paths):
     for p in paths:
@@ -29,7 +34,8 @@ def _pick_dir(*paths):
             return Path(p)
     return next(Path(p) for p in paths if p is not None)
 
-_ENV_FW = Path(os.environ['ANACHRONANO_FW_DIR']) if os.environ.get('ANACHRONANO_FW_DIR') else None
+_ENV_FW = Path(os.environ['ANACHRONANO_FW_DIR']) if os.environ.get('ANACHRONANO_FW_DIR') else (
+    (APP_SUPPORT / 'firmware') if BUNDLE else None)
 _N6_OUT = ROOT / 'build/firmware/nano6/out'
 _N7_OUT = ROOT / 'build/firmware/nano7/out'
 
@@ -41,6 +47,7 @@ T = _pick_dir(
 )
 QEMU = _pick_first(
     os.environ.get('ANACHRONANO_QEMU'),
+    (HERE.parent / 'bin/qemu-system-arm') if BUNDLE else None,
     ROOT / 'build/macos/bin/qemu-system-arm',
     ROOT / 'build/touch4-cross/qemu-8.2.7/build-mac-control/qemu-system-arm',
 )
@@ -61,7 +68,7 @@ BOOT = _pick_first(
     _N6_OUT / 'bootloader-fs.dec',
     T / 'bootloader-fs.dec',
 )
-STATE_DIR_N6 = HERE / 'state'
+STATE_DIR_N6 = (APP_SUPPORT / 'state') if BUNDLE else HERE / 'state'
 
 # Optional local iPod nano 7G files (for dual-model desktop switching)
 N7_VROM = _pick_first(
@@ -88,7 +95,7 @@ N7_GID = _pick_first(
     ROOT / 'firmware/coldboot/gid.tab',
     ROOT / 'build/touch4-cross/gid.tab',
 )
-N7_STATE = HERE / 'state7'
+N7_STATE = (APP_SUPPORT / 'state7') if BUNDLE else HERE / 'state7'
 
 UI_BIN = HERE / 'nano6-ui'
 UI_SWIFT = HERE / 'nano6_ui.swift'
@@ -97,6 +104,9 @@ AUDIO_H = HERE / 'nano6_audio.h'
 
 
 def ensure_native_ui():
+    # The app bundle ships prebuilt helpers; users have no compiler.
+    if BUNDLE and UI_BIN.is_file():
+        return UI_BIN
     sources = [UI_SWIFT, AUDIO_C, AUDIO_H]
     hashab = [ROOT / 'src/coldboot-machine-20261201/hashab' / f
               for f in ('calcHashAB.c', 'cipher.c', 'cipher_tables.c', 'edonr.c', 'expand.c', 'hash.c', 'reduce.c')]
@@ -441,6 +451,14 @@ def can_run_nano7():
     return all(p.is_file() for p in [N7_VROM, N7_BOOT, N7_NAND, N7_GID])
 
 
+def _firmware_hint(path):
+    """A plain message when a file is missing from the app's firmware folder."""
+    if BUNDLE and _ENV_FW and Path(path).parent == _ENV_FW:
+        return (f'Missing firmware file: {Path(path).name}\n'
+                f'Copy the firmware files from the setup wizard into:\n  {_ENV_FW}')
+    return None
+
+
 def run_session(model, args):
     volatile = args.volatile or args.check or args.check_all or args.smoke_ui > 0
     folder = Path(tempfile.mkdtemp(prefix=f'{model}-', dir=os.environ.get('TMPDIR', tempfile.gettempdir())))
@@ -465,6 +483,8 @@ def run_session(model, args):
         env['NANO6_FIRMWARE'] = str(image)
         for path in [QEMU, ROM, NAND, loader, image]:
             if not path.is_file() or not path.stat().st_size:
+                if group := _firmware_hint(path):
+                    raise SystemExit(group)
                 raise SystemExit('Missing or empty file: ' + str(path))
         state_dir = (folder / 'state') if volatile else Path(args.state_dir)
         if args.volume:
@@ -497,7 +517,7 @@ def run_session(model, args):
         ]
     else:
         if not can_run_nano7():
-            raise SystemExit('nano7 firmware files not present under firmware/coldboot/')
+            raise SystemExit(_firmware_hint(N7_NAND) or 'nano7 firmware files not present under firmware/coldboot/')
         state_dir = (folder / 'state') if volatile else N7_STATE
         state_dir.mkdir(parents=True, exist_ok=True)
         env.update(

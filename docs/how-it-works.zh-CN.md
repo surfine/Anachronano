@@ -48,6 +48,6 @@ Anachronano 在 QEMU 硬件模型上运行 Apple 原厂 iPod nano 7G（Pixo OS 1
 | 音频、锁屏与 AirPods | 锁屏/控制中心播放卡片（歌名、艺人、封面、进度）、线控切歌、Apple Music 代播与接续播放 | 实时音频输出、锁屏与控制中心播放状态 |
 | 音乐、照片与视频 | 通过虚拟 FAT（`NANO7_MEDIA`）挂载曲库、播放列表、封面、照片与视频 | 打包已签名的 `volume.fat`（音乐、封面、照片）并热重载 |
 | 语音备忘录与体能训练 | 实时麦克风输入；自动导出 `.m4a` 录音与 `.xml` 运动记录到“文件”；50 Hz CoreMotion 加速度计 | 从 `nand.n6ov` 自动导出 `.m4a` 录音与 `.xml` 运动记录到“文件” |
-| 通讯录、日历、提醒事项、备忘录 | 通过 `CNContactStore`、`EKEventStore` 和“文件 › Nano Notes”双向同步（写回默认关闭） | nano 6G 原厂固件无这些应用 |
+| 通讯录、日历、提醒事项、备忘录 | 通过 `CNContactStore`、`EKEventStore` 以及“文件”里的 `Nano Notes` 文件夹双向同步（写回默认关闭） | nano 6G 原厂固件无这些应用 |
 
 在 iPod touch 4（iOS 5.1）上，`pixosync` 只读打开 iOS 媒体库数据库副本（不直接修改原库），把 Pixo OS 所需的数据库、封面和缩略图写入虚拟 iPod 磁盘。在 Pixo OS 内产生的修改先进入队列，仅在用户开启写回后同步回系统。

@@ -59,8 +59,19 @@ fi
 # lets timer.m set a timer of iOS's Clock app.  Signed outside the bundle: from
 # the second build on that has qemu-system-arm in it, whose icon (a resource
 # fork, from QEMU's build) codesign refuses.
-codesign -f -s - -i NanoOnTouch4 --entitlements "$HERE/NanoOnTouch4.entitlements" \
-    "$APP.o/NanoOnTouch4"
+# iOS 5.1 loads only the old SHA-1 code directory (CodeDirectory v=20001).
+# Current codesign — and recent ldid releases — write v=20400, which dyld
+# rejects at exec time (SIGKILL). tools/install-device.sh therefore re-signs
+# the app binary on the device with its own /usr/bin/ldid; this signature is
+# the fallback used when the binary is copied to the device by hand.
+if command -v ldid >/dev/null 2>&1; then
+    ldid -S"$HERE/NanoOnTouch4.entitlements" "$APP.o/NanoOnTouch4"
+else
+    echo "NOTE: ldid not found; the codesign fallback may not launch on
+iOS 5.1 — sign on the device with /usr/bin/ldid (see docs/build.md)." >&2
+    codesign -f -s - -i NanoOnTouch4 --entitlements "$HERE/NanoOnTouch4.entitlements" \
+        "$APP.o/NanoOnTouch4"
+fi
 cp "$APP.o/NanoOnTouch4" "$APP/NanoOnTouch4"
 cp "$HERE/Info.plist" "$APP/Info.plist"
 cp "$HERE/Icon.png" "$HERE/Icon@2x.png" "$APP/"

@@ -19,13 +19,62 @@ Anachronano runs Apple's original iPod nano 7G firmware (Pixo OS 1.1.2) and iPod
 
 For a music player on iPhone or Apple Watch, get [ClioPod on the App Store](https://apps.apple.com/us/app/cliopod/id6849781247). It requires no firmware.
 
-## Quick start
+## Install a release
+
+Ready-made apps for macOS, iPhone and iPhone SE are on the [Releases](https://github.com/surfine/Anachronano/releases/latest) page. The iPod touch 4 app is built from source only.
+
+No download includes Apple firmware. Before the first launch, make your own boot folder once on a Mac from the iPod nano you own:
+
+1. Put [wInd3x](https://github.com/freemyipod/wInd3x) at `build/tools/wInd3x` in a checkout of this repository, or anywhere on your `PATH`.
+2. Run the setup wizard and follow the DFU steps in [What you need](docs/what-you-need.md):
+   ```sh
+   ./anachronano setup
+   ```
+   Answer `6` or `7`. It writes `build/firmware/nano7/out/` and/or `build/firmware/nano6/out/`. No build tools are needed for the nano 7G folder; the nano 6G folder also needs `arm-none-eabi-gcc` (`brew install arm-none-eabi-gcc`).
+
+Then install the package for your device.
+
+### macOS (Apple Silicon, macOS 14 or later)
+
+1. Download `Anachronano-macOS.zip`, unzip it, and drag `Anachronano.app` into Applications.
+2. Copy the contents of `build/firmware/nano7/out/` and/or `build/firmware/nano6/out/` into `~/Library/Application Support/Anachronano/firmware/` (in Finder: Go › Go to Folder).
+3. Open Anachronano.app and pick iPod nano 7G or 6G. The first launch needs right-click › Open, because the app is signed ad hoc and not notarized.
+
+Saved states stay in `~/Library/Application Support/Anachronano/`.
+
+### iPhone (iOS 27.1 or later)
+
+Download `Anachronano-iOS27.tipa` for TrollStore or `Anachronano-iOS27.ipa` for LiveContainer, SideStore, AltStore, or Sideloadly. Install it, then copy the firmware into Files:
+
+- nano 7G: Files › On My iPhone › Anachronano › `NanoQEMU`
+- nano 6G: Files › On My iPhone › Anachronano › `NanoQEMU6`
+
+### iPhone SE (iOS 15 to 27)
+
+Download `NanoOnSE.tipa` for TrollStore, `NanoOnSE.ipa` for LiveContainer, SideStore, AltStore, or Sideloadly, or `NanoOnSE.deb`. The app is named Nano. Copy the firmware into Files:
+
+- nano 7G: Files › On My iPhone › Nano › `nano`
+- nano 6G: Files › On My iPhone › Nano › `nano6`
+
+### iPod touch 4 (iOS 5.1)
+
+There is no prebuilt package. Build it from source: [Build](docs/build.md#ipod-touch-4-armv7-ios-51).
+
+### Verify downloads
+
+Each release includes `SHA256SUMS`. In the folder with the downloaded files, run:
+
+```sh
+shasum -a 256 -c SHA256SUMS
+```
+
+## Build from source
 
 You need a Mac, your own physical iPod nano 6G or 7G (used once in DFU mode to decrypt Apple's official firmware; your iPod's data is never modified), and [wInd3x](https://github.com/freemyipod/wInd3x).
 
 1. Install build tools on your Mac:
    ```sh
-   brew install pkg-config meson ninja glib pixman arm-none-eabi-gcc
+   brew install pkg-config meson ninja glib pixman arm-none-eabi-gcc xcodegen
    ```
 2. Run the guided setup wizard. It downloads Apple's official firmware, tells you which buttons to hold for DFU mode, detects DFU over USB, decrypts the firmware, and builds your boot folder:
    ```sh
@@ -36,19 +85,20 @@ You need a Mac, your own physical iPod nano 6G or 7G (used once in DFU mode to d
    ./anachronano build macos
    ./anachronano run --model nano6    # or --model nano7
    ```
+4. Build iPhone packages: `./anachronano build ios-27` for iOS 27.1 and later, `./anachronano build ios-se` for iOS 15 to 27. Install them as described under Install a release, and copy the folder created by `setup` into the app's Files folder.
 
-To run on iPhone, build an iOS package (`./anachronano build ios-27` for iOS 27, or `./anachronano build ios-se` for the iOS 15–27 SE package), install it via **LiveContainer**, **TrollStore**, **SideStore**, **AltStore**, or **Sideloadly**, and copy the folder created by `setup` into the app's Files folder. iOS 27 uses `NanoQEMU` and `NanoQEMU6`. The SE and iPod touch 4 apps use `nano` and `nano6`.
-
-Full DFU button steps and troubleshooting are in [What you need](docs/what-you-need.md).
+Full DFU button steps, troubleshooting, and the folder for each target are in [What you need](docs/what-you-need.md).
 
 ## Platforms and performance
 
 | Platform | How to install | Models | Performance |
 | --- | --- | --- | --- |
-| macOS (Apple Silicon / Intel) | `./anachronano run` or `build/macos/Anachronano.app` | nano 6G, nano 7G | Not retested on the unified source tree |
-| iPod touch 4 (iOS 5.1) | Jailbreak + SSH (`./anachronano build touch4`) | nano 6G, nano 7G | Not retested on the unified source tree |
-| iPhone SE 1st gen (iOS 15.8.8) | TrollStore (`NanoOnSE.tipa`) | nano 7G, nano 6G | Not retested on the unified source tree |
-| iPhone 18 Pro (iOS 27) | LiveContainer / SideStore / AltStore (`Anachronano-iOS27.ipa`) or TrollStore (`.tipa`) | nano 7G, nano 6G | Not retested on the unified source tree |
+| macOS (Apple Silicon for the release app; Intel from source) | `Anachronano-macOS.zip`, `build/macos/Anachronano.app`, or `./anachronano run` | nano 6G, nano 7G | Both models boot to the home screen in the packaged app |
+| iPhone SE 1st gen (iOS 15.8.8) | `NanoOnSE.tipa`, `.ipa`, or `.deb` | nano 7G, nano 6G | Boots from a saved state to the home screen in about 0.4 s with JIT |
+| iPhone on iOS 27.1 and later (measured in the iOS 27 Simulator) | `Anachronano-iOS27.tipa` or `.ipa` | nano 7G, nano 6G | Idle 7–8% CPU; boot 4.5 s; menus and pages 46–60 fps; music 21 fps |
+| iPod touch 4 (iOS 5.1) | Build from source; jailbreak + SSH | nano 7G, nano 6G | 40–60 fps on pages, lists and music; the first moment of a stock app dips briefly |
+
+The iOS 27 numbers come from the iOS 27 Simulator, where the app can use JIT. On a physical iPhone the app runs on the TCTI interpreter; that path was not benchmarked for this release.
 
 ## Features
 
@@ -64,13 +114,14 @@ Full DFU button steps and troubleshooting are in [What you need](docs/what-you-n
 - Contacts, Calendar, Reminders, and Notes show Chinese text as pinyin and omit accents and emoji. Contacts must be deleted in iOS.
 - Real AirPods and USB sync with iTunes or Finder are untested.
 - No App Store build exists.
+- The macOS download is for Apple Silicon and is not notarized; Intel Macs build from source.
 - No Apple firmware, disk images, or third-party homebrew binaries are included.
 
 ## Documentation
 
 | Page | Topic |
 | --- | --- |
-| [What you need & DFU guide](docs/what-you-need.md) | How to enter DFU mode, guided setup, and output file paths |
+| [What you need & DFU guide](docs/what-you-need.md) | How to enter DFU mode, guided setup, and where firmware files go |
 | [Build](docs/build.md) | Building for macOS, iPhone SE, iOS 27, and iPod touch 4 |
 | [Ecosystem](docs/ecosystem.md) | Managing virtual iPod files and adding community plugins |
 | [How it works](docs/how-it-works.md) | Architecture, QEMU machines, and iOS integration |

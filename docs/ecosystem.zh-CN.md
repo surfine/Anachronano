@@ -29,7 +29,7 @@ Anachronano 不包含第三方二进制或主题文件。请从对应项目自�
 
 ## 自定义插件槽位
 
-把 JSON 文件放入 `Documents/nano/plugins/<id>.json`（nano 7G）或 `Documents/nano6/plugins/<id>.json`（nano 6G），即可在不重新编译 App 的情况下新增槽位：
+在 SE 和 iPod touch 4 的 App 里，把 JSON 文件放入 `Documents/nano/plugins/<id>.json`（nano 7G）或 `Documents/nano6/plugins/<id>.json`（nano 6G），即可在不重新编译 App 的情况下新增槽位：
 
 ```json
 {

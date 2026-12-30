@@ -97,8 +97,8 @@ bool nano7_ui_restart(void)
 subprocess.run(["patch", "-s", "-o", str(out / "nano7_mbx.c"), str(arm / "nano7_mbx.c"),
                 str(here / "nano6-blend.patch")], check=True)
 glue = (here / "nano7_iosapp.c").read_text()
-if plat == "dev":
-    # The device tree expects the native fast paths in the SE glue.
+if plat in ("dev", "sim"):
+    # Both the device and the simulator use the SE glue (nano7_nrun hooks included).
     a = glue.index("    case NANO_APPS:")
     glue = edit((here / "../se/nano7_iosapp.c").read_text(), [
         ("bool nano7_ui_poweron(void);\n", "bool nano7_ui_poweron(void);\nbool nano7_ui_restart(void);\nint nano7_apps_live(int what);\n"),

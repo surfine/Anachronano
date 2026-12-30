@@ -6,6 +6,8 @@
 
 Anachronano 不包含 Apple 固件。Apple 用芯片内置的硬件密钥加密了 iPod nano 固件，所以你需要把自己的真机 iPod nano 连到 Mac 上一次，由 `./anachronano setup` 读取 64 KiB 启动 ROM 并解密 Apple 官方固件。整个过程只读，不会改动你 iPod 里的音乐和设置。
 
+用的是发布版？也需要先跑一次这个向导生成固件目录；不需要[构建指南](build.zh-CN.md)里的那些构建工具（nano 6G 除外，它需要 `arm-none-eabi-gcc`）。
+
 ## 开始之前
 
 1. 从 [freemyipod/wInd3x](https://github.com/freemyipod/wInd3x) 下载 `wInd3x`，放到 `build/tools/wInd3x`（或加入 `PATH`）。
@@ -58,11 +60,17 @@ DFU（设备固件更新）是每台 iPod 内置的底层模式。进入 DFU 后
 
 ## 生成的文件放哪里
 
-| 运行平台 | 操作 |
+`setup` 会生成 `build/firmware/nano7/out/` 和/或 `build/firmware/nano6/out/`。把该目录里的**文件内容**（不是目录本身）复制到对应 App 读取的位置：
+
+| 运行平台 | 文件放哪里 |
 | --- | --- |
-| macOS | 运行 `./anachronano build macos && ./anachronano run --model nano6`（或 `nano7`）。 |
-| iPhone（nano 6G） | 把 `build/firmware/nano6/out/` 复制到“文件 › Nano › `nano6`”。 |
-| iPhone（nano 7G） | 把 `build/firmware/nano7/out/` 复制到“文件 › Nano › `nano`”。 |
+| macOS App（Releases 下载的或 `./anachronano build macos` 生成的 `Anachronano.app`） | `~/Library/Application Support/Anachronano/firmware/`：把 nano 7G 和 nano 6G 的文件都放进这一个目录，然后打开 App 选择机型。存档保存在 `~/Library/Application Support/Anachronano/state7` 和 `state`。 |
+| 在源码目录里运行 `./anachronano run` | 不用复制，它直接读取 `build/firmware/nano7/out/` 和 `build/firmware/nano6/out/`。 |
+| iOS 27.1 及以上的 iPhone，Anachronano App | nano 7G：文件 › 我的 iPhone › Anachronano › `NanoQEMU`；nano 6G：文件 › 我的 iPhone › Anachronano › `NanoQEMU6`。 |
+| iPhone SE，Nano App | nano 7G：文件 › 我的 iPhone › Nano › `nano`；nano 6G：文件 › 我的 iPhone › Nano › `nano6`。 |
+| iPod touch 4（从源码构建） | nano 7G：App 数据目录里的 `Documents/nano`；nano 6G：`Documents/nano6`（缺文件时 App 会提示缺哪几个）。见[构建指南](build.zh-CN.md)。 |
+
+iPhone 的几行如果“文件”里还没有同名目录，先手动新建一个。
 
 ## 手动构建（如果你已经有解密好的 `.dec` 文件）
 
