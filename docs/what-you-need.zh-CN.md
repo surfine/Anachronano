@@ -23,7 +23,7 @@ Anachronano 不包含 Apple 固件。Apple 用芯片内置的硬件密钥加密�
 ./anachronano setup
 ```
 
-向导会询问你的机型，自动下载 Apple 官方固件、通过 USB 实时检测 DFU 状态、自动暂停抢占 USB 的 macOS 后台进程、依次执行解密（支持断点续传），最后生成并校验启动目录。
+向导会询问你的机型，自动下载 Apple 官方固件、通过 USB 实时检测 DFU 状态、结束会抢占 USB 的 macOS Apple Devices 辅助进程、依次执行解密（支持断点续传），最后生成并校验启动目录。
 
 - iPod nano 6G 共需进入 3 次 DFU（全程约 15 分钟）。
 - iPod nano 7G 共需进入 4 次 DFU（全程约 20 分钟）。

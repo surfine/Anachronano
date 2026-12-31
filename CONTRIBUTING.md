@@ -9,5 +9,5 @@
 ## Before opening a pull request
 
 1. Run `./anachronano test` on macOS and confirm all host tests and Python syntax checks pass.
-2. To add a community plugin slot, write a JSON descriptor under `plugins/<id>.json` (see [docs/ecosystem.md](docs/ecosystem.md)) instead of hardcoding project paths in the UI.
+2. To add a community plugin slot to the iPhone SE and iPod touch 4 app, write a JSON descriptor under `plugins/<name>.json` (see [docs/ecosystem.md](docs/ecosystem.md)) instead of hardcoding project paths in the UI.
 3. Update both English (`*.md`) and Simplified Chinese (`*.zh-CN.md`) pages when you change user-facing documentation.

@@ -23,7 +23,7 @@ Run one command and follow the prompts:
 ./anachronano setup
 ```
 
-The wizard asks which iPod nano you have, downloads Apple's official IPSW, waits for DFU mode over USB, pauses macOS Finder helpers so they do not interrupt the transfer, runs each decryption step automatically (saving progress if interrupted), and builds a verified boot folder.
+The wizard asks which iPod nano you have, downloads Apple's official IPSW, waits for DFU mode over USB, stops the macOS Apple Devices helper processes that claim the iPod over USB, runs each decryption step automatically (saving progress if interrupted), and builds a verified boot folder.
 
 - iPod nano 6G requires 3 DFU entries (total time about 15 minutes).
 - iPod nano 7G requires 4 DFU entries (total time about 20 minutes).

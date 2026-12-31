@@ -12,7 +12,7 @@ Anachronano runs Apple's original iPod nano 7G (Pixo OS 1.1.2) and 6G (Pixo OS 1
 2. Bootloader: `N31.bootloader.rb3` (nano 7G) loads RetailOS 1.1.2 from NAND; `bootloader-fs.dec` (nano 6G) streams `osos.dec` into memory and starts RetailOS 1.2.
 3. RetailOS: brings up timer, display, touch, and audio drivers, then shows the language picker and Home screen.
 
-Runtime state is saved under `st/` in each model's folder so subsequent launches resume immediately.
+Saved state lets the next launch resume immediately. The macOS app keeps it in `~/Library/Application Support/Anachronano/`: `state` for nano 6G and `state7` for nano 7G. `./anachronano run` from a source checkout keeps `state` and `state7` in `tools/nano6-desktop/`. On iOS, each model keeps state in its own folder: `Documents/nano/st` and `Documents/nano6/st` in the Nano app, `NanoQEMU/state` (nano 7G) and `NanoQEMU6/state-osos` (nano 6G) in the Anachronano app.
 
 ## Hardware models
 
@@ -26,19 +26,19 @@ Runtime state is saved under `st/` in each model's folder so subsequent launches
 | Storage | FMC/PPN NAND with in-memory COW overlay | mmap FMSS NAND (`N6ND0001` / `N6NZ0001`) with `.idx` index and sparse COW |
 | Crypto & media | AES/GID table, PKE, I2S audio, MBX GPU, video decoder | I2S audio, ADSP AAC/MP3, MBX 2D/3D GPU |
 
-On 64-bit iOS (`NanoOnSE`), both machines live in one binary. Switching models saves state, swaps the data folder (`Documents/nano/` or `Documents/nano6/`), and updates the screen layout.
+Both 64-bit iOS apps carry both machines in one binary: NanoOnSE for iOS 15–27 and Anachronano for iOS 27.1 and later. Each model has its own data folder: `Documents/nano/` and `Documents/nano6/` in the Nano app, `NanoQEMU/` and `NanoQEMU6/` in the Anachronano app. Switching models saves the running state and closes the app; open it again to start the other model.
 
 ## Execution backends
 
 | Device | Execution mode | Why |
 | --- | --- | --- |
 | iPod touch 4 (ARMv7) | Native user-mode execution (`tools/native-run/`) + QEMU for traps and hardware | Same 32-bit ARMv7 ISA as RetailOS; helpers (`mbxgpu`, `mediadec`, `videodec`) offload GPU and audio/video decoding to iOS 5 |
-| iPhone SE (iOS 15, arm64) | QEMU TCG JIT or TCTI interpreter (auto-selected at launch) | iOS 15 drops 32-bit execution; JIT runs where split-W^X memory is allowed (TrollStore/jailbreak), TCTI runs otherwise |
-| iPhone 18 Pro (iOS 27, arm64) | TCTI threaded interpreter; JIT through StikDebug on a development-signed build | Runs without jailbreak or JIT |
+| iPhone SE (iOS 15–27, arm64) | QEMU TCG JIT or TCTI interpreter (selected at launch) | iOS 15 and later drop 32-bit execution; JIT runs where split-W^X memory is allowed (TrollStore or jailbreak), TCTI runs otherwise |
+| iPhone on iOS 27.1+ (arm64, measured on iPhone 18 Pro) | TCTI threaded interpreter; JIT through StikDebug on a development-signed build | Runs without a jailbreak or JIT entitlement |
 
 ## iOS Subsystem for Pixo OS
 
-On iOS 15+, `NanoOnSE` bridges Pixo OS to iOS through shared memory (`link.shm` / `link6.shm`, `audio.shm`) and public iOS frameworks (`MediaPlayer`, `PhotosUI`, `Contacts`, `EventKit`, `CoreMotion`, `UserNotifications`, `AVFoundation`):
+On iOS 15 and later, NanoOnSE and the iOS 27 app connect Pixo OS to iOS through shared memory (`link.shm` / `link6.shm`, `audio.shm`) and public iOS frameworks (`MediaPlayer`, `PhotosUI`, `Contacts`, `EventKit`, `CoreMotion`, `UserNotifications`, `AVFoundation`):
 
 | Integration | nano 7G (Pixo OS 1.1.2) | nano 6G (Pixo OS 1.2) |
 | --- | --- | --- |

@@ -103,9 +103,9 @@ shasum -a 256 -c SHA256SUMS
 ## 主要功能
 
 - 共用 iOS 数据：Pixo OS 读取 iOS 中的音乐、播放列表、视频、照片、语音备忘录、Nike + iPod 体能训练、通讯录、日历、提醒事项、备忘录、时钟和部分设置；开启写回后双向同步。
-- 虚拟 iPod 文件在 Files 里管理，和 Sync 分开。iOS 27 是“更多 › Files”。iPhone SE 和 iPod touch 4 是“控制 › 文件”。可以浏览、导入、导出、删除，切换 `.nanoapp` 和 `.autoboot`，再应用到虚拟磁盘。
-- Sync 负责音乐、照片、视频、通讯录、日历、提醒事项、备忘录、录音和计时。
-- 社区插件槽位：内置槽位与自定义 `plugins/*.json` 支持 [NanoApps](https://github.com/nfzerox/NanoApps)、[napps.store](https://napps.store/#featured)、[Themer](https://github.com/ZanuZoss/Themer)、[iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano)、[watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano) 和 [OSoniPodNano](https://github.com/Shimku/OSoniPodNano)。
+- 在 App 里管理虚拟 iPod 的文件。Anachronano（iOS 27.1 及以上）：更多 › 文件，nano 7G 的 App 在更多 › App 里管理。Nano（iPhone SE 和 iPod touch 4）：控制 › 檔案，可以切换 `.nanoapp` 和 `.autoboot`。
+- 同步负责音乐、照片、视频、通讯录、日历、提醒事项、备忘录、录音和计时。
+- 安装社区扩展包：[NanoApps](https://github.com/nfzerox/NanoApps)、[napps.store](https://napps.store/#featured)、[Themer](https://github.com/ZanuZoss/Themer)、[iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano)、[watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano) 和 [OSoniPodNano](https://github.com/Shimku/OSoniPodNano)。iOS 27 App 从文件页安装项目，并在更多 › App 里打开 napps.store；Nano App 提供内置槽位，并读取自定义 `plugins/*.json`。详见[插件与文件管理](docs/ecosystem.zh-CN.md)。
 
 ## 已知限制
 

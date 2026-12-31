@@ -103,9 +103,9 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 ## Features
 
 - Share iOS data with Pixo OS: music, playlists, videos, photos, voice memos, Nike + iPod workouts, contacts, calendar, reminders, notes, clock, and selected settings. Optional write-back syncs changes made inside Pixo OS back to iOS.
-- Manage virtual iPod files from Files, a separate entry from Sync. iOS 27: More › Files. iPhone SE and iPod touch 4: Controls › Files. Browse, import, export, delete, toggle `.nanoapp` and `.autoboot`, and apply changes to the virtual disk.
+- Manage the virtual iPod's files without a computer. Anachronano (iOS 27.1 and later): More › Files, plus More › Apps for nano 7G apps. Nano (iPhone SE and iPod touch 4): 控制 › 檔案, with `.nanoapp` and `.autoboot` switches.
 - Sync stays the place for music, photos, videos, contacts, calendars, reminders, notes, recordings, and the timer.
-- Install community packages through built-in plugin slots or custom `plugins/*.json` descriptors: [NanoApps](https://github.com/nfzerox/NanoApps), [napps.store](https://napps.store/#featured), [Themer](https://github.com/ZanuZoss/Themer), [iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano), [watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano), and [OSoniPodNano](https://github.com/Shimku/OSoniPodNano).
+- Install community packages: [NanoApps](https://github.com/nfzerox/NanoApps), [napps.store](https://napps.store/#featured), [Themer](https://github.com/ZanuZoss/Themer), [iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano), [watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano), and [OSoniPodNano](https://github.com/Shimku/OSoniPodNano). The iOS 27 app installs projects from Files and opens napps.store from More › Apps; the Nano app lists built-in slots and reads custom `plugins/*.json` files. See [Ecosystem](docs/ecosystem.md).
 
 ## Known limitations
 
