@@ -133,9 +133,16 @@ struct NanoSettingsView: View {
                         ShareLink(items: logs) { Label(ft("Share Logs"), systemImage: "square.and.arrow.up") }
                     }
                 }
-                Section(ft("About")) {
+                Section {
                     Link(destination: privacyPolicyURL) {
                         Label(ft("Privacy Policy"), systemImage: "hand.raised")
+                    }
+                } header: {
+                    Text(ft("About"))
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(ft("A cyber archaeology project: keeping the touch-screen iPod nano era and the software we grew up with running on today's devices."))
+                        Text(ft("Firmware is not included; you supply your own firmware folder. Anachronano is not affiliated with, endorsed by, or sponsored by Apple Inc. iPod and iPod nano are trademarks of Apple Inc."))
                     }
                 }
             }
