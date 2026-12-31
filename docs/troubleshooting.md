@@ -100,7 +100,7 @@ On a development-signed copy, JIT is set under **More (⋯) → Settings → JIT
 
 ## Emulator, Replica and Firmware
 
-- A new copy opens on ClioPod's Home. Tap the **Emulator** card ("Open the replica") to open the body used last. The arrow under the body goes back to ClioPod from Replica. From Firmware, it goes back to where Firmware was entered: ClioPod, or the body's Replica.
+- A new copy opens on ClioPod's Home. Tap the **emulator** word to open the body used last. The arrow under the body goes back to ClioPod from Replica. From Firmware, it goes back to where Firmware was entered: ClioPod, or the body's Replica.
 - Under the body, the **Replica** / **Firmware** switch changes what its screen shows. Replica draws ClioPod's own nano screen and needs no firmware files. Firmware shows the original firmware and needs the files listed above.
 - **More (⋯) → Model** switches between iPod nano 7G and 6G. Only one model runs at a time: the app asks, shows "Saving and closing…", and closes. Open it again to start the other model.
 - If the other model has no firmware files, its screen asks for them in `NanoQEMU` or `NanoQEMU6`.

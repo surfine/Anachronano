@@ -26,9 +26,7 @@ struct NanoPhoneApp: App {
             FaceHost(router: router, faces: faces)
                 .modifier(FaceCurtain())
                 .modifier(NanoEngine(router: router, faces: faces))
-                #if !PUBLIC_EDITION
                 .modifier(ClioEngine())
-                #endif
         }
         #if !PUBLIC_EDITION
         .commands {
@@ -66,11 +64,7 @@ private struct FaceHost: View {
                 Nano6Shell()
                     .dynamicTypeSize(.large)
             case .clio:
-                #if PUBLIC_EDITION
-                PublicClioFace()
-                #else
                 ClioFace()
-                #endif
             }
         }
         .onChange(of: faces.face, initial: true) { _, face in connect(face) }
@@ -199,22 +193,6 @@ private struct NanoEngine: ViewModifier {
 }
 
 /// ClioPod's app delegate, and the turning of the screen: the nano stands upright.
-#if PUBLIC_EDITION
-final class SelfAppDelegate: PublicAppDelegate {
-    @objc(application:supportedInterfaceOrientationsForWindow:)
-    func application(_ application: UIApplication,
-                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-        .portrait
-    }
-
-    static func apply(_ face: AppFace) {
-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            for window in scene.windows { window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
-        }
-    }
-}
-#else
 final class SelfAppDelegate: ClioAppDelegate {
     @objc(application:supportedInterfaceOrientationsForWindow:)
     func application(_ application: UIApplication,
@@ -229,7 +207,6 @@ final class SelfAppDelegate: ClioAppDelegate {
         }
     }
 }
-#endif
 
 /// Shown at the top of every tab while Debug demo data stands in for empty
 /// Simulator libraries.

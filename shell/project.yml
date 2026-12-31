@@ -10,7 +10,7 @@ settings:
   base:
     DEVELOPMENT_TEAM: DQ45KFVHJ8
     MARKETING_VERSION: "1.0.2"
-    CURRENT_PROJECT_VERSION: "14"
+    CURRENT_PROJECT_VERSION: "15"
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
@@ -24,8 +24,6 @@ targets:
       - path: NanoPhoneApp
         excludes:
           - QEMU/SharedSubsystem
-          - Faces/FaceLanding.swift
-          - Faces/ClioFacePage.swift
           - Faces/FaceWalk.swift
           - Intents/PlayerAppIntents.swift
       - path: NanoPhoneApp/QEMU/SharedSubsystem
@@ -47,6 +45,22 @@ targets:
           - WatchSyncService.swift
           - DebugLoopbackSync.swift
           - NanoServices.swift
+      - path: ClioPod/ClioPhone
+      - path: ClioPod/ClioPass
+      - path: ClioPod/ClioUI
+      - path: ClioPod/ClioShared
+      - path: ClioPod/ClioResources/Launch.xcassets
+      - path: ClioPod/ClioResources/Fonts
+        buildPhase: resources
+        type: folder
+      - path: ClioPod/ClioResources/BookletFonts
+        buildPhase: resources
+        type: folder
+      - path: ClioPod/ClioResources/Carol
+        buildPhase: resources
+        type: folder
+      - path: ClioPod/ClioResources/Localizable.xcstrings
+        buildPhase: resources
       - path: Resources/NanoAssets
         buildPhase: resources
         type: folder
@@ -81,6 +95,20 @@ targets:
         LSRequiresIPhoneOS: true
         UILaunchScreen:
           UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIAppFonts:
+          - Fonts/InterTight[wght].ttf
+          - Fonts/SarasaUiTC-Regular.ttf
+          - Fonts/SarasaUiTC-SemiBold.ttf
+        UIBackgroundModes: [audio]
+        NSSupportsLiveActivities: true
+        NSAlarmKitUsageDescription: The timer counts down on the Lock Screen and rings when time is up.
+        NSLocationWhenInUseUsageDescription: Radio lists the stations of your city first. Only your approximate location is used.
+        NSLocationDefaultAccuracyReduced: true
+        PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         NSCameraUsageDescription: Place the player on a table in AR. The camera stays on this iPhone.

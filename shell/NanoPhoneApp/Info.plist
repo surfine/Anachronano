@@ -26,6 +26,8 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>The timer counts down on the Lock Screen and rings when time is up.</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Plays songs from this iPhone's music library.</string>
 	<key>NSCalendarsUsageDescription</key>
@@ -38,6 +40,10 @@
 	<string>Reads walks, runs and heart rate to show them in the replica Fitness app.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Saves walks and runs from the replica Fitness app.</string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Radio lists the stations of your city first. Only your approximate location is used.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Records voice memos.</string>
 	<key>NSMotionUsageDescription</key>
@@ -48,6 +54,20 @@
 	<string>Shows photos in the replica Photos app.</string>
 	<key>NSRemindersUsageDescription</key>
 	<string>Copies reminders from this iPhone into the iPod nano's Reminders app.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Fonts/InterTight[wght].ttf</string>
+		<string>Fonts/SarasaUiTC-Regular.ttf</string>
+		<string>Fonts/SarasaUiTC-SemiBold.ttf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchScreen</key>
@@ -55,5 +75,11 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
 </dict>
 </plist>
