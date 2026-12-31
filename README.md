@@ -19,6 +19,17 @@ Anachronano runs Apple's original iPod nano 7G firmware (Pixo OS 1.1.2) and iPod
 
 For a music player on iPhone or Apple Watch, get [ClioPod on the App Store](https://apps.apple.com/us/app/cliopod/id6849781247). It requires no firmware.
 
+## In pictures
+
+<p>
+  <img src="docs/tour/firmware-home.jpg" width="170" alt="The iPhone app running the original iPod nano 7G firmware, drawing the nano body with its home screen">
+  <img src="docs/tour/files.jpg" width="170" alt="Files page with the folders of the virtual nano disk, Apply and Reload from iPod">
+  <img src="docs/tour/sync.jpg" width="170" alt="Sync page with Music, Photos, Videos, switches for contacts, calendars, reminders and notes, recordings, timer and stopwatch">
+  <img src="docs/tour/nano6-home.jpg" width="170" alt="The iPod nano 6G firmware home screen on the square display">
+</p>
+
+<sub>nano 7G in Firmware mode, Files, Sync, and nano 6G. All captured in the iPhone app; the step-by-step walkthrough is in [A tour in screenshots](docs/tour.md).</sub>
+
 ## Install a release
 
 Ready-made apps for macOS, iPhone and iPhone SE are on the [Releases](https://github.com/surfine/Anachronano/releases/latest) page. The iPod touch 4 app is built from source only.
@@ -121,6 +132,7 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 
 | Page | Topic |
 | --- | --- |
+| [A tour in screenshots](docs/tour.md) | The iPhone app screen by screen, with real captures |
 | [What you need & DFU guide](docs/what-you-need.md) | How to enter DFU mode, guided setup, and where firmware files go |
 | [Build](docs/build.md) | Building for macOS, iPhone SE, iOS 27, and iPod touch 4 |
 | [Ecosystem](docs/ecosystem.md) | Managing virtual iPod files and adding community plugins |

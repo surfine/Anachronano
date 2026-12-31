@@ -19,6 +19,17 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
 
 如果只想在 iPhone 或 Apple Watch 上听音乐，可以从 App Store 下载 [ClioPod](https://apps.apple.com/us/app/cliopod/id6849781247)，无需准备固件。
 
+## 截图
+
+<p>
+  <img src="docs/tour/firmware-home.jpg" width="170" alt="iPhone App 运行原厂 iPod nano 7G 固件，画出 nano 机身和主屏">
+  <img src="docs/tour/files.jpg" width="170" alt="虚拟 nano 磁盘的文件页：文件夹列表、套用与从 iPod 重新读取">
+  <img src="docs/tour/sync.jpg" width="170" alt="同步页：音乐、照片、视频、联络人、行事历、提醒事项和备忘录的开关，以及录音、计时器与秒表">
+  <img src="docs/tour/nano6-home.jpg" width="170" alt="方形屏幕上的 iPod nano 6G 固件主屏">
+</p>
+
+<sub>真固件模式下的 nano 7G、文件、同步，以及 nano 6G。全部截自 iPhone App；逐屏讲解见<a href="docs/tour.zh-CN.md">截图走查</a>。</sub>
+
 ## 安装发布版
 
 macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.com/surfine/Anachronano/releases/latest) 页面。iPod touch 4 只能从源码构建。
@@ -121,6 +132,7 @@ shasum -a 256 -c SHA256SUMS
 
 | 页面 | 内容 |
 | --- | --- |
+| [截图走查](docs/tour.zh-CN.md) | iPhone App 的每个主要页面与操作步骤，配实拍截图 |
 | [准备固件与 DFU 指南](docs/what-you-need.zh-CN.md) | 如何进入和退出 DFU 模式、交互式向导与固件文件放置位置 |
 | [构建指南](docs/build.zh-CN.md) | macOS、iPhone SE、iOS 27 和 iPod touch 4 编译步骤 |
 | [插件与文件管理](docs/ecosystem.zh-CN.md) | 管理虚拟 iPod 文件与编写自定义插件描述 |

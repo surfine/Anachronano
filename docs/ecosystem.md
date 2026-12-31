@@ -11,6 +11,8 @@ Both iOS apps manage the files on the emulated iPod without a computer. They wor
 
 Sync is separate from Files in both apps.
 
+The Anachronano **Files** and **Apps** pages are pictured in [A tour in screenshots](tour.md) (steps 3 and 4).
+
 ## Anachronano (iOS 27)
 
 ### Files

@@ -11,6 +11,8 @@
 
 两个 App 里，同步都和文件分开。
 
+Anachronano 的**文件**页和 **App** 页见[截图走查](tour.zh-CN.md)（第 3、4 步）。
+
 ## Anachronano（iOS 27）
 
 ### 文件
