@@ -32,40 +32,38 @@ For a music player on iPhone or Apple Watch, get [ClioPod on the App Store](http
 
 ## Install a release
 
-Ready-made apps for macOS, iPhone and iPhone SE are on the [Releases](https://github.com/surfine/Anachronano/releases/latest) page. The iPod touch 4 app is built from source only.
+Ready-made apps for macOS, iPhone and iPhone SE are on the [Releases](https://github.com/surfine/Anachronano/releases/latest) page. The same release includes `Anachronano-firmware.zip`, a ready-to-boot firmware folder for both models, decrypted from Apple's official IPSW files. You do not need an iPod, wInd3x or DFU mode to use it. The iPod touch 4 app is built from source only.
 
-No download includes Apple firmware. Before the first launch, make your own boot folder once on a Mac from the iPod nano you own:
+Download and unzip `Anachronano-firmware.zip` once. It contains two folders: `NanoQEMU` for iPod nano 7G and `NanoQEMU6` for iPod nano 6G.
 
-1. Put [wInd3x](https://github.com/freemyipod/wInd3x) at `build/tools/wInd3x` in a checkout of this repository, or anywhere on your `PATH`.
-2. Run the setup wizard and follow the DFU steps in [What you need](docs/what-you-need.md):
-   ```sh
-   ./anachronano setup
-   ```
-   Answer `6` or `7`. It writes `build/firmware/nano7/out/` and/or `build/firmware/nano6/out/`. No build tools are needed for the nano 7G folder; the nano 6G folder also needs `arm-none-eabi-gcc` (`brew install arm-none-eabi-gcc`).
-
-Then install the package for your device.
+Then install the package for your device and put the firmware where it reads it.
 
 ### macOS (Apple Silicon, macOS 14 or later)
 
 1. Download `Anachronano-macOS.zip`, unzip it, and drag `Anachronano.app` into Applications.
-2. Copy the contents of `build/firmware/nano7/out/` and/or `build/firmware/nano6/out/` into `~/Library/Application Support/Anachronano/firmware/` (in Finder: Go › Go to Folder).
+2. Put the firmware in `~/Library/Application Support/Anachronano/firmware/`. In Terminal:
+   ```sh
+   mkdir -p ~/Library/Application\ Support/Anachronano/firmware
+   unzip -o ~/Downloads/Anachronano-firmware.zip -d ~/Library/Application\ Support/Anachronano/firmware
+   ```
+   The app reads `NanoQEMU` and `NanoQEMU6` from that folder, as well as loose files placed there by `./anachronano setup`.
 3. Open Anachronano.app and pick iPod nano 7G or 6G. The first launch needs right-click › Open, because the app is signed ad hoc and not notarized.
 
 Saved states stay in `~/Library/Application Support/Anachronano/`.
 
 ### iPhone (iOS 27.1 or later)
 
-Download `Anachronano-iOS27.tipa` for TrollStore or `Anachronano-iOS27.ipa` for LiveContainer, SideStore, AltStore, or Sideloadly. Install it, then copy the firmware into Files:
+Install `Anachronano-iOS27.tipa` with TrollStore, or `Anachronano-iOS27.ipa` with LiveContainer, SideStore, AltStore, or Sideloadly. Then, in Files, open `Anachronano-firmware.zip` to unzip it and move the folders into the app:
 
-- nano 7G: Files › On My iPhone › Anachronano › `NanoQEMU`
-- nano 6G: Files › On My iPhone › Anachronano › `NanoQEMU6`
+- nano 7G: move `NanoQEMU` to Files › On My iPhone › Anachronano
+- nano 6G: move `NanoQEMU6` to Files › On My iPhone › Anachronano
 
 ### iPhone SE (iOS 15 to 27)
 
-Download `NanoOnSE.tipa` for TrollStore, `NanoOnSE.ipa` for LiveContainer, SideStore, AltStore, or Sideloadly, or `NanoOnSE.deb`. The app is named Nano. Copy the firmware into Files:
+Download `NanoOnSE.tipa` for TrollStore, `NanoOnSE.ipa` for LiveContainer, SideStore, AltStore, or Sideloadly, or `NanoOnSE.deb`. The app is named Nano. Unzip `Anachronano-firmware.zip` in Files, then copy the files from its folders:
 
-- nano 7G: Files › On My iPhone › Nano › `nano`
-- nano 6G: Files › On My iPhone › Nano › `nano6`
+- nano 7G: copy the files in `NanoQEMU` to Files › On My iPhone › Nano › `nano`
+- nano 6G: copy the files in `NanoQEMU6` to Files › On My iPhone › Nano › `nano6`
 
 ### iPod touch 4 (iOS 5.1)
 
@@ -81,7 +79,7 @@ shasum -a 256 -c SHA256SUMS
 
 ## Build from source
 
-You need a Mac, your own physical iPod nano 6G or 7G (used once in DFU mode to decrypt Apple's official firmware; your iPod's data is never modified), and [wInd3x](https://github.com/freemyipod/wInd3x).
+To use the prebuilt firmware folder instead, see [Install a release](#install-a-release). To decrypt the firmware yourself, you need a Mac, your own physical iPod nano 6G or 7G (used once in DFU mode to decrypt Apple's official firmware; your iPod's data is never modified), and [wInd3x](https://github.com/freemyipod/wInd3x).
 
 1. Install build tools on your Mac:
    ```sh
@@ -126,7 +124,7 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 - Real AirPods and USB sync with iTunes or Finder are untested.
 - No App Store build exists.
 - The macOS download is for Apple Silicon and is not notarized; Intel Macs build from source.
-- No Apple firmware, disk images, or third-party homebrew binaries are included.
+- The repository holds no Apple firmware, disk images, or third-party homebrew binaries; the decrypted firmware folders are distributed only in Releases.
 
 ## Documentation
 

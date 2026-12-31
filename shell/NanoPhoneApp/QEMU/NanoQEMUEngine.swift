@@ -223,8 +223,11 @@ final class NanoQEMUEngine {
         try? FileManager.default.createDirectory(at: dirURL.appending(path: "media", directoryHint: .isDirectory),
                                                  withIntermediateDirectories: true)
         if !isSix && !NanoQEMUBench.isRequested { NanoLibraryBuilder.prepareForLaunch() }
-        let missing = requiredFiles.filter {
-            !FileManager.default.fileExists(atPath: dirURL.appending(path: $0).path)
+        let missing = requiredFiles.filter { name in
+            if FileManager.default.fileExists(atPath: dirURL.appending(path: name).path) { return false }
+            // ./anachronano setup writes nand.factory.n7pg; workingNAND clones it at launch.
+            return !(name == "nand.n7pg"
+                && FileManager.default.fileExists(atPath: dirURL.appending(path: "nand.factory.n7pg").path))
         }
         guard missing.isEmpty else {
             state = .missingFiles(missing)

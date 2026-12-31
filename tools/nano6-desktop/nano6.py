@@ -36,6 +36,10 @@ def _pick_dir(*paths):
 
 _ENV_FW = Path(os.environ['ANACHRONANO_FW_DIR']) if os.environ.get('ANACHRONANO_FW_DIR') else (
     (APP_SUPPORT / 'firmware') if BUNDLE else None)
+# The release firmware archive unpacks into NanoQEMU/ and NanoQEMU6/ inside the
+# firmware folder; keep accepting flat files from ./anachronano setup.
+_FW7 = (_ENV_FW / 'NanoQEMU') if _ENV_FW else None
+_FW6 = (_ENV_FW / 'NanoQEMU6') if _ENV_FW else None
 _N6_OUT = ROOT / 'build/firmware/nano6/out'
 _N7_OUT = ROOT / 'build/firmware/nano7/out'
 
@@ -52,18 +56,22 @@ QEMU = _pick_first(
     ROOT / 'build/touch4-cross/qemu-8.2.7/build-mac-control/qemu-system-arm',
 )
 ROM = _pick_first(
+    (_FW6 / 'n6g_bootrom.bin') if _FW6 else None,
     (_ENV_FW / 'n6g_bootrom.bin') if _ENV_FW else None,
     _N6_OUT / 'n6g_bootrom.bin',
     T / 'n6g_bootrom.bin',
     ROOT / 'firmware/nano6/n6g_bootrom.bin',
 )
 NAND = _pick_first(
+    (_FW6 / 'nand-full2.bin') if _FW6 else None,
+    (_FW6 / 'nand-full2.n6nz') if _FW6 else None,
     (_ENV_FW / 'nand-full2.bin') if _ENV_FW else None,
     (_ENV_FW / 'nand-full2.n6nz') if _ENV_FW else None,
     _N6_OUT / 'nand-full2.bin',
     T / 'nand-full2.bin',
 )
 BOOT = _pick_first(
+    (_FW6 / 'bootloader-fs.dec') if _FW6 else None,
     (_ENV_FW / 'bootloader-fs.dec') if _ENV_FW else None,
     _N6_OUT / 'bootloader-fs.dec',
     T / 'bootloader-fs.dec',
@@ -72,17 +80,21 @@ STATE_DIR_N6 = (APP_SUPPORT / 'state') if BUNDLE else HERE / 'state'
 
 # Optional local iPod nano 7G files (for dual-model desktop switching)
 N7_VROM = _pick_first(
+    (_FW7 / 'vrom_skip2.bin') if _FW7 else None,
     (_ENV_FW / 'vrom_skip2.bin') if _ENV_FW else None,
     _N7_OUT / 'vrom_skip2.bin',
     ROOT / 'firmware/roms/vrom_skip2.bin',
 )
 N7_BOOT = _pick_first(
+    (_FW7 / 'N31.bootloader.rb3') if _FW7 else None,
     (_ENV_FW / 'N31.bootloader.rb3') if _ENV_FW else None,
     _N7_OUT / 'N31.bootloader.rb3',
     ROOT / 'firmware/coldboot/N31.bootloader.rb3',
     ROOT / 'build/touch4-cross/N31.bootloader.rb3',
 )
 N7_NAND = _pick_first(
+    (_FW7 / 'nand.factory.n7pg') if _FW7 else None,
+    (_FW7 / 'nand.n7pg') if _FW7 else None,
     (_ENV_FW / 'nand.factory.n7pg') if _ENV_FW else None,
     (_ENV_FW / 'nand.n7pg') if _ENV_FW else None,
     _N7_OUT / 'nand.factory.n7pg',
@@ -90,6 +102,7 @@ N7_NAND = _pick_first(
     ROOT / 'build/touch4-cross/nand.n7pg',
 )
 N7_GID = _pick_first(
+    (_FW7 / 'gid.tab') if _FW7 else None,
     (_ENV_FW / 'gid.tab') if _ENV_FW else None,
     _N7_OUT / 'gid.tab',
     ROOT / 'firmware/coldboot/gid.tab',

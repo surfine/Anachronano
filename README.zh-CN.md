@@ -32,40 +32,38 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
 
 ## 安装发布版
 
-macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.com/surfine/Anachronano/releases/latest) 页面。iPod touch 4 只能从源码构建。
+macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.com/surfine/Anachronano/releases/latest) 页面。同一个发布版还附带 `Anachronano-firmware.zip`：两款机型的启动固件目录，由 Apple 官方 IPSW 解密而来。用它不需要 iPod、wInd3x 或 DFU 模式。iPod touch 4 只能从源码构建。
 
-发布包不含 Apple 固件。首次启动之前，先在自己的 Mac 上用你自己的 iPod nano 生成一次启动目录：
+下载并解压一次 `Anachronano-firmware.zip`，里面有两个目录：`NanoQEMU` 对应 iPod nano 7G，`NanoQEMU6` 对应 iPod nano 6G。
 
-1. 把 [wInd3x](https://github.com/freemyipod/wInd3x) 放进本仓库的 `build/tools/wInd3x`（或放在 `PATH` 里）。
-2. 运行向导，按[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)操作：
-   ```sh
-   ./anachronano setup
-   ```
-   输入 `6` 或 `7`。它会生成 `build/firmware/nano7/out/` 和/或 `build/firmware/nano6/out/`。nano 7G 目录不需要构建工具；nano 6G 目录还需要 `arm-none-eabi-gcc`（`brew install arm-none-eabi-gcc`）。
-
-然后按设备安装：
+然后按设备安装，并把固件放到对应位置。
 
 ### macOS（Apple Silicon，macOS 14 及以上）
 
 1. 下载 `Anachronano-macOS.zip`，解压后把 `Anachronano.app` 拖进“应用程序”。
-2. 把 `build/firmware/nano7/out/` 和/或 `build/firmware/nano6/out/` 里的文件复制到 `~/Library/Application Support/Anachronano/firmware/`（在访达里按“前往 › 前往文件夹”）。
+2. 把固件放进 `~/Library/Application Support/Anachronano/firmware/`，在终端里运行：
+   ```sh
+   mkdir -p ~/Library/Application\ Support/Anachronano/firmware
+   unzip -o ~/Downloads/Anachronano-firmware.zip -d ~/Library/Application\ Support/Anachronano/firmware
+   ```
+   App 会从该目录读取 `NanoQEMU`、`NanoQEMU6`，也兼容 `./anachronano setup` 直接放在里面的文件。
 3. 打开 Anachronano.app，选择 iPod nano 7G 或 6G。第一次启动需要右键选“打开”，因为 App 只做了本地签名，没有经过公证。
 
 存档放在 `~/Library/Application Support/Anachronano/`。
 
 ### iPhone（iOS 27.1 及以上）
 
-TrollStore 用 `Anachronano-iOS27.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 用 `Anachronano-iOS27.ipa`。装好后把固件放进“文件”：
+TrollStore 装 `Anachronano-iOS27.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 装 `Anachronano-iOS27.ipa`。然后在“文件”里点开 `Anachronano-firmware.zip` 解压，把目录移动到 App 的文件夹：
 
-- nano 7G：文件 › 我的 iPhone › Anachronano › `NanoQEMU`
-- nano 6G：文件 › 我的 iPhone › Anachronano › `NanoQEMU6`
+- nano 7G：把 `NanoQEMU` 移到 文件 › 我的 iPhone › Anachronano
+- nano 6G：把 `NanoQEMU6` 移到 文件 › 我的 iPhone › Anachronano
 
 ### iPhone SE（iOS 15 至 27）
 
-TrollStore 用 `NanoOnSE.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 用 `NanoOnSE.ipa`，也可以装 `NanoOnSE.deb`。App 名称为 Nano。把固件放进“文件”：
+TrollStore 用 `NanoOnSE.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 用 `NanoOnSE.ipa`，也可以装 `NanoOnSE.deb`。App 名称为 Nano。在“文件”里解压 `Anachronano-firmware.zip`，再把里面的文件复制过去：
 
-- nano 7G：文件 › 我的 iPhone › Nano › `nano`
-- nano 6G：文件 › 我的 iPhone › Nano › `nano6`
+- nano 7G：把 `NanoQEMU` 里的文件复制到 文件 › 我的 iPhone › Nano › `nano`
+- nano 6G：把 `NanoQEMU6` 里的文件复制到 文件 › 我的 iPhone › Nano › `nano6`
 
 ### iPod touch 4（iOS 5.1）
 
@@ -81,7 +79,7 @@ shasum -a 256 -c SHA256SUMS
 
 ## 从源码构建
 
-你需要一台 Mac、一台你自己的真机 iPod nano 6G 或 7G（仅需进入 DFU 模式解密 Apple 官方固件，不会修改或清空你的 iPod 数据），以及 [wInd3x](https://github.com/freemyipod/wInd3x)。
+想直接用发布版里的固件目录，见[安装发布版](#安装发布版)。如果想自己解密固件，你需要一台 Mac、一台你自己的真机 iPod nano 6G 或 7G（仅需进入 DFU 模式解密 Apple 官方固件，不会修改或清空你的 iPod 数据），以及 [wInd3x](https://github.com/freemyipod/wInd3x)。
 
 1. 在 Mac 上安装构建依赖：
    ```sh
@@ -126,7 +124,7 @@ shasum -a 256 -c SHA256SUMS
 - 未测试真机 AirPods，也未测试通过 USB 与 iTunes 或 Finder 同步。
 - 没有 App Store 版本。
 - macOS 下载版仅支持 Apple Silicon，且没有经过公证；Intel Mac 请从源码构建。
-- 本仓库不含 Apple 固件、磁盘映像或第三方自制 App。
+- 本仓库不含 Apple 固件、磁盘映像或第三方自制 App；解密后的固件目录只在 Releases 里分发。
 
 ## 文档
 
