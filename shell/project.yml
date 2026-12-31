@@ -82,6 +82,11 @@ targets:
         NSAppleMusicUsageDescription: Plays songs from this iPhone's music library.
         NSHealthShareUsageDescription: Saves walks and runs from the replica Fitness app.
         NSHealthUpdateUsageDescription: Saves walks and runs from the replica Fitness app.
+        # JIT for the emulator (NanoJIT.swift).
+        CFBundleURLTypes:
+          - CFBundleURLName: me.aaronlau.Anachronano.jit
+            CFBundleURLSchemes: [nanojit]
+        LSApplicationQueriesSchemes: [stikdebug, localdevvpn]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.aaronlau.NanoTCTILab

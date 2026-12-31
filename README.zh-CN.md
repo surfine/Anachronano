@@ -98,7 +98,7 @@ shasum -a 256 -c SHA256SUMS
 | iOS 27.1 及以上的 iPhone（在 iPhone 18 Pro、iOS 27.3 上测量） | `Anachronano-iOS27.tipa` 或 `.ipa` | nano 7G、nano 6G | 空闲占用单核 21–25%；启动 6.4–7.0 秒；翻页与列表 52–60 fps；音乐 38–42 fps；设置首次打开会短暂停顿 |
 | iPod touch 4（iOS 5.1） | 从源码构建；越狱 + SSH | nano 7G、nano 6G | 翻页、列表和音乐 40–60 fps；原厂 App 刚打开的一瞬间会短暂掉帧 |
 
-在真机 iPhone 上 iOS 27 App 走 TCTI 线程解释执行；iOS 27 模拟器可以使用 JIT，所以启动更快（4.5 秒，空闲 7–8% CPU）。
+在真机 iPhone 上，iOS 27 App 默认走 TCTI 线程解释执行。开发签名安装的版本可以通过 StikDebug 改用 JIT：启动缩短到 3.8–3.9 秒，空闲降到单核 18–19%，设置界面 0.6 秒打开；代价是 Clock 约 45 fps，退出音乐 App 回到主屏会停顿约 2.8 秒。iOS 27 模拟器直接使用 JIT，启动 4.5 秒，空闲 7–8% CPU。
 
 ## 主要功能
 

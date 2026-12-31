@@ -98,7 +98,7 @@ Full DFU button steps, troubleshooting, and the folder for each target are in [W
 | iPhone on iOS 27.1 and later (measured on iPhone 18 Pro, iOS 27.3) | `Anachronano-iOS27.tipa` or `.ipa` | nano 7G, nano 6G | Idle 21–25% of one core; boot 6.4–7.0 s; pages and lists 52–60 fps; music 38–42 fps; Settings opens with a brief pause |
 | iPod touch 4 (iOS 5.1) | Build from source; jailbreak + SSH | nano 7G, nano 6G | 40–60 fps on pages, lists and music; the first moment of a stock app dips briefly |
 
-On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. The iOS 27 Simulator can use JIT instead, so it starts faster (4.5 s boot, 7–8% idle CPU).
+On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development-signed build can switch to JIT through StikDebug instead: boot drops to 3.8–3.9 s, idle to 18–19% of one core, and Settings opens in 0.6 s, while the Clock animates at 45 fps and leaving Music pauses for about 2.8 s. The iOS 27 Simulator uses JIT directly and starts in 4.5 s at 7–8% idle CPU.
 
 ## Features
 

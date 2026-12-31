@@ -34,7 +34,7 @@ Anachronano 在 QEMU 硬件模型上运行 Apple 原厂 iPod nano 7G（Pixo OS 1
 | --- | --- | --- |
 | iPod touch 4（ARMv7） | 用户态原生执行（`tools/native-run/`）+ QEMU 处理特权指令与外设 | 与 RetailOS 同为 32 位 ARMv7；`mbxgpu`、`mediadec`、`videodec` 把图形与音视频解码交给 iOS 5 框架 |
 | iPhone SE（iOS 15，arm64） | QEMU TCG JIT 或 TCTI 解释器（启动时自动检测） | iOS 15 不再支持 32 位代码；系统允许可执行内存时用 JIT（TrollStore/越狱），否则用 TCTI |
-| iPhone 18 Pro（iOS 27，arm64） | 仅 TCTI 解释器 | 无需越狱和 JIT 权限 |
+| iPhone 18 Pro（iOS 27，arm64） | 默认 TCTI 线程解释器；开发签名版本可通过 StikDebug 使用 JIT | 无需越狱和 JIT 权限 |
 
 ## iOS Subsystem for Pixo OS
 

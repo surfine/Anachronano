@@ -34,7 +34,7 @@ On 64-bit iOS (`NanoOnSE`), both machines live in one binary. Switching models s
 | --- | --- | --- |
 | iPod touch 4 (ARMv7) | Native user-mode execution (`tools/native-run/`) + QEMU for traps and hardware | Same 32-bit ARMv7 ISA as RetailOS; helpers (`mbxgpu`, `mediadec`, `videodec`) offload GPU and audio/video decoding to iOS 5 |
 | iPhone SE (iOS 15, arm64) | QEMU TCG JIT or TCTI interpreter (auto-selected at launch) | iOS 15 drops 32-bit execution; JIT runs where split-W^X memory is allowed (TrollStore/jailbreak), TCTI runs otherwise |
-| iPhone 18 Pro (iOS 27, arm64) | TCTI interpreter only | Runs without jailbreak or JIT |
+| iPhone 18 Pro (iOS 27, arm64) | TCTI threaded interpreter; JIT through StikDebug on a development-signed build | Runs without jailbreak or JIT |
 
 ## iOS Subsystem for Pixo OS
 

@@ -228,11 +228,14 @@ final class NanoJIT {
         waiter = Task { [weak self] in
             let start = Date.now, span = TimeInterval(seconds)
             // A first download can take minutes; wait while it moves.
-            while Date.now < max(start, self?.progressed ?? start).addingTimeInterval(span) {
+            while true {
                 try? await Task.sleep(for: .milliseconds(150))
                 guard let self, !Task.isCancelled, mine == attempt else { return }
                 followHelper()
+                // The app is suspended behind StikDebug, so the clock can run
+                // out while the handshake waits; an attached debugger wins.
                 if nano_jit_debugger_attached() { return prepare() }
+                if Date.now >= max(start, self.progressed ?? start).addingTimeInterval(span) { break }
             }
             guard let self, mine == attempt else { return }
             fail(ft("JIT didn't turn on in time. Check LocalDevVPN and try again."))
