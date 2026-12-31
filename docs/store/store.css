@@ -1,0 +1,14 @@
+/* Anachronano store tokens: deep ink, warm off-white type, one sampled glow.
+   The glow colour is measured from each capture by render.py. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;
+  font-weight:600;color:#f4f1ea;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+  overflow:hidden;background:#08090b}
+.title{line-height:1.07;letter-spacing:-.032em;text-wrap:balance;white-space:pre-line}
+.slab{position:absolute;z-index:3;border-radius:var(--r);padding:var(--rim);
+  background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.09) 30%,rgba(255,255,255,.04) 64%,rgba(255,255,255,.17));
+  backdrop-filter:blur(calc(10 * var(--pt))) saturate(1.12);-webkit-backdrop-filter:blur(calc(10 * var(--pt))) saturate(1.12);
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:0 calc(30 * var(--pt)) calc(70 * var(--pt)) calc(-22 * var(--pt)) rgba(0,0,0,.62)}
+.slab img{display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--r) - var(--rim))}
+.light{position:absolute;inset:0;z-index:1}

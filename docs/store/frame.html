@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- One store image. render.py opens frame.html#{json} at the exact pixel size.
+     Three layers: the light sampled from the capture, the headline, the capture in a glass slab.
+     Adapted from the ClioPod store template (docs/cliopod/store in NanoOnTouch4). -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="store.css">
+</head>
+<body><div id="c" style="position:absolute;inset:0;--pt:calc(100vw / 402)"></div>
+<script src="store.js"></script>
+<script>
+const q = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+const S = window.STORE, F = S.formats[q.fmt], c = document.getElementById("c");
+const shot = (id) => (q.base ? q.base + "/" : "") + (q.prefix || "") + id + ".png";
+const pt = innerWidth / 402;
+const px = v => (v * pt) + "px";
+
+const PHONE = { w: 402, h: 874, r: 55 };
+function slabWidth(ht) { const rim = ht * 0.0075; return (ht - 2 * rim) * PHONE.w / PHONE.h + 2 * rim; }
+
+function slab(id, x, y, ht) {
+  // rim 0.75 % of the slab height; outer corner concentric with the screen's own.
+  const rim = ht * 0.0075, sh = ht - 2 * rim, sw = sh * PHONE.w / PHONE.h, r = sh * PHONE.r / PHONE.h + rim;
+  const d = document.createElement("div");
+  d.className = "slab";
+  d.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + (sw + 2 * rim) + "px;height:" + ht + "px;--rim:" + rim + "px;--r:" + r + "px;--pt:" + pt + "px";
+  d.innerHTML = '<img src="' + shot(id) + '" alt="">';
+  c.appendChild(d);
+  return { w: sw + 2 * rim, h: ht, rim };
+}
+
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+}
+
+function light(glow) {
+  const L = document.createElement("div");
+  L.className = "light";
+  L.style.background =
+    "radial-gradient(56% 26% at 50% 30%," + hexA(glow, .17) + " 0%," + hexA(glow, 0) + " 74%)," +
+    "radial-gradient(96% 46% at 50% 76%," + hexA(glow, .22) + " 0%," + hexA(glow, .06) + " 44%," + hexA(glow, 0) + " 72%)," +
+    "linear-gradient(180deg,#101216 0%,#0a0b0e 44%,#060607 100%)";
+  c.appendChild(L);
+}
+
+function caption(P, x, floor, w, size) {
+  const copy = document.createElement("div");
+  copy.style.cssText = "position:absolute;z-index:2;left:" + x + "px;top:" + floor + "px;width:" + w + "px;transform:translateY(-100%)";
+  const t = document.createElement("div");
+  t.className = "title";
+  t.style.fontSize = size + "px";
+  t.textContent = P.title[q.lang];
+  copy.appendChild(t);
+  c.appendChild(copy);
+}
+
+const P = S[q.fmt].find(p => p.id === q.id);
+const HEAD = 176, FOOT = 24, h = (874 - HEAD - FOOT) * pt;
+const x = (innerWidth - slabWidth(h)) / 2;
+light(q.glow || "#8b9bb0");
+slab(P.src || P.id, x, HEAD * pt, h);
+caption(P, x, 150 * pt, innerWidth - x - 36 * pt, 34 * pt);
+document.fonts.ready.then(() => document.body.setAttribute("data-ready", "1"));
+</script></body></html>
