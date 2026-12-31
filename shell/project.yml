@@ -10,7 +10,7 @@ settings:
   base:
     DEVELOPMENT_TEAM: DQ45KFVHJ8
     MARKETING_VERSION: "1.0.1"
-    CURRENT_PROJECT_VERSION: "10"
+    CURRENT_PROJECT_VERSION: "11"
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
@@ -79,6 +79,7 @@ targets:
         NSMotionUsageDescription: The firmware uses motion for shake and tilt.
         NSMicrophoneUsageDescription: Records voice memos.
         NSPhotoLibraryUsageDescription: Shows photos in the replica Photos app.
+        NSPhotoLibraryAddUsageDescription: Saves a screenshot of the nano screen to your photo library.
         NSContactsUsageDescription: Copies contacts from this iPhone into the iPod nano's Contacts app.
         NSCalendarsUsageDescription: Copies calendars from this iPhone into the iPod nano's Calendar app.
         NSRemindersUsageDescription: Copies reminders from this iPhone into the iPod nano's Reminders app.

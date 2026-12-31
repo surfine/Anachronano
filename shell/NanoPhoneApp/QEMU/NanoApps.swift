@@ -759,6 +759,7 @@ struct NanoAppsView: View {
     var body: some View {
         NavigationStack {
             List {
+                #if !APP_STORE_BUILD
                 if query.isEmpty {
                     Section {
                         Button { store = true } label: {
@@ -768,6 +769,7 @@ struct NanoAppsView: View {
                         if apps.usesDiskApps { Text(ft("This iPod uses the apps already on its disk.")) }
                     }
                 }
+                #endif
                 if apps.usesDiskApps {
                     Section {
                         Button(ft("Choose Apps")) { apps.chooseManagedApps() }
@@ -817,7 +819,9 @@ struct NanoAppsView: View {
             .safeAreaInset(edge: .bottom) { NanoAppsStatus() }
             .navigationTitle(ft("Apps"))
             .navigationBarTitleDisplayMode(.inline)
+            #if !APP_STORE_BUILD
             .navigationDestination(isPresented: $store) { NanoStoreView() }
+            #endif
             .modifier(AppsSearch(on: !apps.usesDiskApps, query: $query))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -901,6 +905,7 @@ private struct NanoAppIcon: View {
     }
 }
 
+#if !APP_STORE_BUILD
 // MARK: - napps.store
 
 /// The store's own site. The visitor passes its download check there, and the
@@ -1173,4 +1178,5 @@ struct NanoStoreView: View {
         }
     }
 }
+#endif
 #endif

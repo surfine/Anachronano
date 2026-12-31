@@ -93,8 +93,12 @@ struct NanoSettingsView: View {
             Form {
                 Section(ft("Performance")) {
                     Toggle(ft("Performance Boost"), isOn: Binding { engine.boostEnabled } set: { _ in engine.toggleBoost() })
-                    NavigationLink(value: Page.jit) {
-                        LabeledContent("JIT", value: running && engine.backend == .jit ? ft("On") : ft("Off"))
+                    // JIT only works in a development-signed copy. The App Store build
+                    // runs the interpreter, so it shows no JIT controls at all.
+                    if NanoJIT.shared.allowed {
+                        NavigationLink(value: Page.jit) {
+                            LabeledContent("JIT", value: running && engine.backend == .jit ? ft("On") : ft("Off"))
+                        }
                     }
                 }
                 if running {

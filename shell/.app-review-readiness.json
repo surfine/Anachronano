@@ -1,5 +1,5 @@
 {
-  "build": "1.0.1 (10)",
+  "build": "1.0.1 (11)",
   "checked_on": "2026-12-31",
   "enforce": false,
   "checks": {
@@ -12,12 +12,12 @@
     "iap_reachable_by_reviewer": "n/a"
   },
   "notes": {
-    "demo_account": "Anachronano has no accounts and no sign-in. The reviewer needs no credentials; the review notes say how to add the firmware folder and reach the nano home screen.",
-    "live_backend": "No server of ours. The core features run offline from the firmware folder the user adds. Apple Music is optional and talks to Apple only when the user signs in with their own Apple ID.",
-    "review_notes": "App Review Information and TestFlight Test Details carry the numbered steps: download Anachronano-firmware.zip from the latest release, unzip in Files, move NanoQEMU or NanoQEMU6 into Files > On My iPhone > Anachronano, then open the app and pick a model.",
-    "screenshots_match_build": "Five screenshots (nano 7G and 6G home screens, Sync, Files, Replica) were captured from the Release simulator build of 1.0.1 (9) on iPhone 18 Pro (1206 x 2622) with the firmware folder in the app's Documents, and uploaded to the 6.1/6.3-inch App Store slot on 2026-12-31. Build 10 changes only the Settings > About footer, which none of the five screenshots show, so the set still matches. The 6.9-inch slot is optional and left empty.",
+    "demo_account": "Anachronano has no accounts and no sign-in. The reviewer needs no credentials: the app opens in Replica mode, which works without any firmware.",
+    "live_backend": "No server of ours. Replica mode works on-device; Music uses the user's Apple Music library through MusicKit, Radio reads the public radio-browser.info directory and Podcasts searches the iTunes directory. Firmware mode runs only the folder the user places in Documents and downloads nothing.",
+    "review_notes": "App Review Information and TestFlight Test Details describe the app as an emulator for user-supplied firmware with no bundled firmware, ROM or Apple software and no runtime downloads. The older notes that linked to Anachronano-firmware.zip in GitHub Releases were removed on 2026-12-31. The notes also list the More menu, Replica mode features, the Apps import (no online app catalogue in this build), the screenshot permission, AR (camera) and the five-tap Version easter egg.",
+    "screenshots_match_build": "Five composed screenshots (firmware nano 7G, firmware nano 6G, Replica, Files, Sync) were rendered from the 1.0.1 (9) simulator captures and uploaded to the 6.1/6.3-inch slot on 2026-12-31, replacing the raw captures. The screens they show are unchanged in build 11: the App Store build only hides the JIT Settings row and removes the embedded napps.store browser, neither of which appears in the five screens. The 6.9-inch slot is optional and left empty.",
     "account_deletion_device_test": "No accounts exist in the app, so there is nothing to delete.",
-    "privacy_labels_match_runtime": "App Privacy is published as Data Not Collected. The app links no analytics, ads or crash SDK, sends nothing to a server of ours, and keeps its data in the app's own Documents folder.",
+    "privacy_labels_match_runtime": "App Privacy is published as Data Not Collected. The app links no analytics, ads or crash SDK and keeps its data in the app's own Documents folder. Radio and podcast searches send the typed term to public directories (radio-browser.info, iTunes Search API) with no account or identifier attached; this is listed as an open item in the store audit rather than declared as collected data.",
     "iap_reachable_by_reviewer": "The app has no in-app purchases."
   }
 }
