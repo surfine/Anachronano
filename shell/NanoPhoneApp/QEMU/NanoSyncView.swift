@@ -3,6 +3,9 @@ import SwiftUI
 
 private func ft(_ key: String.LocalizationValue) -> String { FirmwareText.t(key) }
 
+/// The policy is published in the repository and linked from App Store Connect.
+private let privacyPolicyURL = URL(string: "https://github.com/surfine/Anachronano/blob/main/docs/privacy.md")!
+
 /// One sheet for everything that moves between iPhone and iPod.
 struct NanoSyncView: View {
     enum Page: Hashable { case music, recordings, clock }
@@ -128,6 +131,11 @@ struct NanoSettingsView: View {
                 if !logs.isEmpty {
                     Section {
                         ShareLink(items: logs) { Label(ft("Share Logs"), systemImage: "square.and.arrow.up") }
+                    }
+                }
+                Section(ft("About")) {
+                    Link(destination: privacyPolicyURL) {
+                        Label(ft("Privacy Policy"), systemImage: "hand.raised")
                     }
                 }
             }

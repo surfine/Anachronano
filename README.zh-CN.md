@@ -136,6 +136,7 @@ shasum -a 256 -c SHA256SUMS
 | [插件与文件管理](docs/ecosystem.zh-CN.md) | 管理虚拟 iPod 文件与编写自定义插件描述 |
 | [工作原理](docs/how-it-works.zh-CN.md) | 架构、QEMU 机器模型与 iOS 子系统 |
 | [许可](licenses/README.zh-CN.md) | MIT、GPL-2.0-or-later 与第三方声明 |
+| [隐私政策](docs/privacy.zh-CN.md) | App 使用哪些数据，以及数据保存在哪里 |
 
 ## 致谢
 

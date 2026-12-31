@@ -136,6 +136,7 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 | [Ecosystem](docs/ecosystem.md) | Managing virtual iPod files and adding community plugins |
 | [How it works](docs/how-it-works.md) | Architecture, QEMU machines, and iOS integration |
 | [Licenses](licenses/README.md) | MIT, GPL-2.0-or-later, and third-party notices |
+| [Privacy Policy](docs/privacy.md) | What the app uses and stores on your device |
 
 ## Credits
 
