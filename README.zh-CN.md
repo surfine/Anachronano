@@ -32,19 +32,18 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
 
 ## 安装发布版
 
-macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.com/surfine/Anachronano/releases/latest) 页面。同一个发布版还附带 `Anachronano-firmware.zip`：两款机型的启动固件目录，由 Apple 官方 IPSW 解密而来。用它不需要 iPod、wInd3x 或 DFU 模式。iPod touch 4 只能从源码构建。
+macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.com/surfine/Anachronano/releases/latest) 页面。发布版不含 Apple 固件。要得到两款机型可直接启动的固件目录，请按[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)用你自己的 iPod nano 运行一次 `./anachronano setup`。iPod touch 4 只能从源码构建。
 
-下载并解压一次 `Anachronano-firmware.zip`，里面有两个目录：`NanoQEMU` 对应 iPod nano 7G，`NanoQEMU6` 对应 iPod nano 6G。
-
-然后按设备安装，并把固件放到对应位置。
+按设备安装，并把固件放到对应位置。两个固件目录是 `NanoQEMU`（iPod nano 7G）和 `NanoQEMU6`（iPod nano 6G）。
 
 ### macOS（Apple Silicon，macOS 14 及以上）
 
 1. 下载 `Anachronano-macOS.zip`，解压后把 `Anachronano.app` 拖进“应用程序”。
-2. 把固件放进 `~/Library/Application Support/Anachronano/firmware/`，在终端里运行：
+2. 把固件放进 `~/Library/Application Support/Anachronano/firmware/`，把 `./anachronano setup` 生成的目录复制过去：
    ```sh
    mkdir -p ~/Library/Application\ Support/Anachronano/firmware
-   unzip -o ~/Downloads/Anachronano-firmware.zip -d ~/Library/Application\ Support/Anachronano/firmware
+   cp -R build/firmware/nano7/out ~/Library/Application\ Support/Anachronano/firmware/NanoQEMU
+   cp -R build/firmware/nano6/out ~/Library/Application\ Support/Anachronano/firmware/NanoQEMU6
    ```
    App 会从该目录读取 `NanoQEMU`、`NanoQEMU6`，也兼容 `./anachronano setup` 直接放在里面的文件。
 3. 打开 Anachronano.app，选择 iPod nano 7G 或 6G。第一次启动需要右键选“打开”，因为 App 只做了本地签名，没有经过公证。
@@ -53,14 +52,14 @@ macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.
 
 ### iPhone（iOS 27.1 及以上）
 
-TrollStore 装 `Anachronano-iOS27.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 装 `Anachronano-iOS27.ipa`。然后在“文件”里点开 `Anachronano-firmware.zip` 解压，把目录移动到 App 的文件夹：
+TrollStore 装 `Anachronano-iOS27.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 装 `Anachronano-iOS27.ipa`。然后在“文件”里把 `./anachronano setup` 生成的固件目录移动到 App 的文件夹：
 
 - nano 7G：把 `NanoQEMU` 移到 文件 › 我的 iPhone › Anachronano
 - nano 6G：把 `NanoQEMU6` 移到 文件 › 我的 iPhone › Anachronano
 
 ### iPhone SE（iOS 15 至 27）
 
-TrollStore 用 `NanoOnSE.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 用 `NanoOnSE.ipa`，也可以装 `NanoOnSE.deb`。App 名称为 Nano。在“文件”里解压 `Anachronano-firmware.zip`，再把里面的文件复制过去：
+TrollStore 用 `NanoOnSE.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 用 `NanoOnSE.ipa`，也可以装 `NanoOnSE.deb`。App 名称为 Nano。把 `./anachronano setup` 生成的固件目录里的文件复制过去：
 
 - nano 7G：把 `NanoQEMU` 里的文件复制到 文件 › 我的 iPhone › Nano › `nano`
 - nano 6G：把 `NanoQEMU6` 里的文件复制到 文件 › 我的 iPhone › Nano › `nano6`
@@ -114,7 +113,7 @@ shasum -a 256 -c SHA256SUMS
 - 共用 iOS 数据：Pixo OS 读取 iOS 中的音乐、播放列表、视频、照片、语音备忘录、Nike + iPod 体能训练、通讯录、日历、提醒事项、备忘录、时钟和部分设置；开启写回后双向同步。
 - 在 App 里管理虚拟 iPod 的文件。Anachronano（iOS 27.1 及以上）：更多 › 文件，nano 7G 的 App 在更多 › App 里管理。Nano（iPhone SE 和 iPod touch 4）：控制 › 檔案，可以切换 `.nanoapp` 和 `.autoboot`。
 - 同步负责音乐、照片、视频、通讯录、日历、提醒事项、备忘录、录音和计时。
-- 安装社区扩展包：[NanoApps](https://github.com/nfzerox/NanoApps)、[napps.store](https://napps.store/#featured)、[Themer](https://github.com/ZanuZoss/Themer)、[iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano)、[watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano) 和 [OSoniPodNano](https://github.com/Shimku/OSoniPodNano)。iOS 27 App 从文件页安装项目，并在更多 › App 里打开 napps.store；Nano App 提供内置槽位，并读取自定义 `plugins/*.json`。详见[插件与文件管理](docs/ecosystem.zh-CN.md)。
+- 安装社区扩展包：[NanoApps](https://github.com/nfzerox/NanoApps)、[napps.store](https://napps.store/#featured)、[Themer](https://github.com/ZanuZoss/Themer)、[iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano)、[watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano) 和 [OSoniPodNano](https://github.com/Shimku/OSoniPodNano)。侧载的 iOS 27 App 从文件页安装项目，并在更多 › App 里打开 napps.store；App Store 版只能从文件页安装项目。Nano App 提供内置槽位，并读取自定义 `plugins/*.json`。详见[插件与文件管理](docs/ecosystem.zh-CN.md)。
 
 ## 已知限制
 
@@ -122,9 +121,9 @@ shasum -a 256 -c SHA256SUMS
 - 播放视频时可能会掉帧。
 - 通讯录、日历、提醒事项和备忘录中的中文显示为拼音，省略重音和表情符号；通讯录只能在 iOS 中删除。
 - 未测试真机 AirPods，也未测试通过 USB 与 iTunes 或 Finder 同步。
-- 没有 App Store 版本。
+- App Store 版本在 TestFlight 上测试；它用解释器运行固件（不用 JIT），也没有内建的应用浏览器。
 - macOS 下载版仅支持 Apple Silicon，且没有经过公证；Intel Mac 请从源码构建。
-- 本仓库不含 Apple 固件、磁盘映像或第三方自制 App；解密后的固件目录只在 Releases 里分发。
+- 本仓库及其发布版不含 Apple 固件、磁盘映像或第三方自制 App；固件目录由 `./anachronano setup` 从你自己的 iPod 生成。
 
 ## 文档
 

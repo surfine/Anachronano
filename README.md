@@ -32,19 +32,18 @@ For a music player on iPhone or Apple Watch, get [ClioPod on the App Store](http
 
 ## Install a release
 
-Ready-made apps for macOS, iPhone and iPhone SE are on the [Releases](https://github.com/surfine/Anachronano/releases/latest) page. The same release includes `Anachronano-firmware.zip`, a ready-to-boot firmware folder for both models, decrypted from Apple's official IPSW files. You do not need an iPod, wInd3x or DFU mode to use it. The iPod touch 4 app is built from source only.
+Ready-made apps for macOS, iPhone and iPhone SE are on the [Releases](https://github.com/surfine/Anachronano/releases/latest) page. The releases contain no Apple firmware. To get the ready-to-boot firmware folders for both models, follow [What you need & DFU guide](docs/what-you-need.md) and run `./anachronano setup` once with an iPod nano you own. The iPod touch 4 app is built from source only.
 
-Download and unzip `Anachronano-firmware.zip` once. It contains two folders: `NanoQEMU` for iPod nano 7G and `NanoQEMU6` for iPod nano 6G.
-
-Then install the package for your device and put the firmware where it reads it.
+Install the package for your device and put the firmware where it reads it. The two firmware folders are `NanoQEMU` for iPod nano 7G and `NanoQEMU6` for iPod nano 6G.
 
 ### macOS (Apple Silicon, macOS 14 or later)
 
 1. Download `Anachronano-macOS.zip`, unzip it, and drag `Anachronano.app` into Applications.
-2. Put the firmware in `~/Library/Application Support/Anachronano/firmware/`. In Terminal:
+2. Put the firmware in `~/Library/Application Support/Anachronano/firmware/`. Copy the folders made by `./anachronano setup` there:
    ```sh
    mkdir -p ~/Library/Application\ Support/Anachronano/firmware
-   unzip -o ~/Downloads/Anachronano-firmware.zip -d ~/Library/Application\ Support/Anachronano/firmware
+   cp -R build/firmware/nano7/out ~/Library/Application\ Support/Anachronano/firmware/NanoQEMU
+   cp -R build/firmware/nano6/out ~/Library/Application\ Support/Anachronano/firmware/NanoQEMU6
    ```
    The app reads `NanoQEMU` and `NanoQEMU6` from that folder, as well as loose files placed there by `./anachronano setup`.
 3. Open Anachronano.app and pick iPod nano 7G or 6G. The first launch needs right-click › Open, because the app is signed ad hoc and not notarized.
@@ -53,14 +52,14 @@ Saved states stay in `~/Library/Application Support/Anachronano/`.
 
 ### iPhone (iOS 27.1 or later)
 
-Install `Anachronano-iOS27.tipa` with TrollStore, or `Anachronano-iOS27.ipa` with LiveContainer, SideStore, AltStore, or Sideloadly. Then, in Files, open `Anachronano-firmware.zip` to unzip it and move the folders into the app:
+Install `Anachronano-iOS27.tipa` with TrollStore, or `Anachronano-iOS27.ipa` with LiveContainer, SideStore, AltStore, or Sideloadly. Then, in Files, move the firmware folders made by `./anachronano setup` into the app:
 
 - nano 7G: move `NanoQEMU` to Files › On My iPhone › Anachronano
 - nano 6G: move `NanoQEMU6` to Files › On My iPhone › Anachronano
 
 ### iPhone SE (iOS 15 to 27)
 
-Download `NanoOnSE.tipa` for TrollStore, `NanoOnSE.ipa` for LiveContainer, SideStore, AltStore, or Sideloadly, or `NanoOnSE.deb`. The app is named Nano. Unzip `Anachronano-firmware.zip` in Files, then copy the files from its folders:
+Download `NanoOnSE.tipa` for TrollStore, `NanoOnSE.ipa` for LiveContainer, SideStore, AltStore, or Sideloadly, or `NanoOnSE.deb`. The app is named Nano. Copy the files from the firmware folders made by `./anachronano setup`:
 
 - nano 7G: copy the files in `NanoQEMU` to Files › On My iPhone › Nano › `nano`
 - nano 6G: copy the files in `NanoQEMU6` to Files › On My iPhone › Nano › `nano6`
@@ -114,7 +113,7 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 - Share iOS data with Pixo OS: music, playlists, videos, photos, voice memos, Nike + iPod workouts, contacts, calendar, reminders, notes, clock, and selected settings. Optional write-back syncs changes made inside Pixo OS back to iOS.
 - Manage the virtual iPod's files without a computer. Anachronano (iOS 27.1 and later): More › Files, plus More › Apps for nano 7G apps. Nano (iPhone SE and iPod touch 4): 控制 › 檔案, with `.nanoapp` and `.autoboot` switches.
 - Sync stays the place for music, photos, videos, contacts, calendars, reminders, notes, recordings, and the timer.
-- Install community packages: [NanoApps](https://github.com/nfzerox/NanoApps), [napps.store](https://napps.store/#featured), [Themer](https://github.com/ZanuZoss/Themer), [iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano), [watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano), and [OSoniPodNano](https://github.com/Shimku/OSoniPodNano). The iOS 27 app installs projects from Files and opens napps.store from More › Apps; the Nano app lists built-in slots and reads custom `plugins/*.json` files. See [Ecosystem](docs/ecosystem.md).
+- Install community packages: [NanoApps](https://github.com/nfzerox/NanoApps), [napps.store](https://napps.store/#featured), [Themer](https://github.com/ZanuZoss/Themer), [iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano), [watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano), and [OSoniPodNano](https://github.com/Shimku/OSoniPodNano). The sideloaded iOS 27 app installs projects from Files and opens napps.store from More › Apps; the App Store edition installs projects from Files only. The Nano app lists built-in slots and reads custom `plugins/*.json` files. See [Ecosystem](docs/ecosystem.md).
 
 ## Known limitations
 
@@ -122,9 +121,9 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 - Video playback can drop frames.
 - Contacts, Calendar, Reminders, and Notes show Chinese text as pinyin and omit accents and emoji. Contacts must be deleted in iOS.
 - Real AirPods and USB sync with iTunes or Finder are untested.
-- No App Store build exists.
+- The App Store edition is in TestFlight; it runs firmware in the interpreter (no JIT) and has no in-app app browser.
 - The macOS download is for Apple Silicon and is not notarized; Intel Macs build from source.
-- The repository holds no Apple firmware, disk images, or third-party homebrew binaries; the decrypted firmware folders are distributed only in Releases.
+- The repository and its releases hold no Apple firmware, disk images, or third-party homebrew binaries; `./anachronano setup` builds the firmware folders from an iPod you own.
 
 ## Documentation
 

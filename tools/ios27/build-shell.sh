@@ -57,9 +57,23 @@ extract_assets nano7 "$SHELL/Resources/NanoAssets7" "${NANO7_IPSW:-$ROOT/firmwar
 extract_assets nano6 "$SHELL/Resources/NanoAssets" "${NANO6_IPSW:-$ROOT/firmware/nano6/iPod_1.2_36B10147.ipsw}" "$ROOT/firmware/nano6/rsrc.fat16"
 
 (cd "$SHELL" && xcodegen generate)
+# JIT only works in this sideload build: it receives the helper's callback on the
+# nanojit scheme and checks for the two helper apps. The App Store build must not
+# declare them, so they are added to a copy of Info.plist used by this build only.
+PLIST="${TMPDIR:-/tmp}/anachronano-ios27-dev-Info.plist"
+cp "$SHELL/NanoPhoneApp/Info.plist" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string me.aaronlau.Anachronano.jit" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string nanojit" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes array" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes:0 string stikdebug" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes:1 string localdevvpn" "$PLIST"
 DD="${TMPDIR:-/tmp}/anachronano-ios27-dd"
 xcodebuild -project "$SHELL/AnachronanoPhone.xcodeproj" -scheme AnachronanoPhone -configuration Release \
   -destination generic/platform=iOS -derivedDataPath "$DD" \
+  INFOPLIST_FILE="$PLIST" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
   build
 

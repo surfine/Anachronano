@@ -9,9 +9,12 @@ Anachronano runs iPod nano firmware on your own device. The app has no accounts,
 - **Microphone** records voice memos in the app. The recording stays in the app's storage.
 - **Camera** is used only to place the player body on a table in AR. The camera image is not saved or sent anywhere.
 - **Motion** feeds tilt and shake to the firmware.
+- **Screenshots**: Take Screenshot saves a picture of the nano screen to your photo library. The app can add to the library and cannot read it.
 - **Apple Music**: if you sign in with an Apple ID, library access and playback run through Apple's MusicKit web player, so Apple handles that account and streaming under [Apple's Privacy Policy](https://www.apple.com/legal/privacy/). The session stays on this device.
-- **Health**: walks and runs from the replica Fitness app are written to the Health app on this device, with your permission.
-- **Files**: the app reads the firmware folder and other files you place in its folder in Files.
+- **Radio and Podcasts**: a station name you search for in the replica Radio app is sent to the public radio-browser.info directory, and a podcast search term is sent to Apple's iTunes Search API, only to return results to show on screen. The app attaches no name or account and keeps no search history of its own.
+- **Health**: with your permission, the replica Fitness app reads walks, runs, heart rate, active energy and step count to show them, and saves a workout you start and its data to the Health app on this device. Health data is not written to iCloud or sent anywhere else.
+- **iCloud**: song star ratings sync between your devices through your iCloud key-value storage, keyed by hashed song identifiers. No health data and no other personal data is stored there.
+- **Files**: the app reads the firmware folder and other files you place in its folder in Files. \`.nanoapp\` packages you import from Files stay in the app's storage. The App Store edition has no built-in web browser or app catalogue.
 
 The app does not download code or firmware. Firmware is copied into the app only by you.
 

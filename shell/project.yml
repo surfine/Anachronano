@@ -10,7 +10,7 @@ settings:
   base:
     DEVELOPMENT_TEAM: DQ45KFVHJ8
     MARKETING_VERSION: "1.0.1"
-    CURRENT_PROJECT_VERSION: "11"
+    CURRENT_PROJECT_VERSION: "12"
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
@@ -84,13 +84,8 @@ targets:
         NSCalendarsUsageDescription: Copies calendars from this iPhone into the iPod nano's Calendar app.
         NSRemindersUsageDescription: Copies reminders from this iPhone into the iPod nano's Reminders app.
         NSAppleMusicUsageDescription: Plays songs from this iPhone's music library.
-        NSHealthShareUsageDescription: Saves walks and runs from the replica Fitness app.
+        NSHealthShareUsageDescription: Reads walks, runs and heart rate to show them in the replica Fitness app.
         NSHealthUpdateUsageDescription: Saves walks and runs from the replica Fitness app.
-        # JIT for the emulator (NanoJIT.swift).
-        CFBundleURLTypes:
-          - CFBundleURLName: me.aaronlau.Anachronano.jit
-            CFBundleURLSchemes: [nanojit]
-        LSApplicationQueriesSchemes: [stikdebug, localdevvpn]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.aaronlau.NanoTCTILab
