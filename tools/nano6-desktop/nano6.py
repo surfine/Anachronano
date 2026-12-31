@@ -488,6 +488,7 @@ def run_session(model, args):
             T / 'bootloader-diag.dec',
         ) if args.mode == 'diag' else BOOT
         image = _pick_first(
+            (_FW6 / f'{args.mode}.dec') if _FW6 else None,
             (_ENV_FW / f'{args.mode}.dec') if _ENV_FW else None,
             _N6_OUT / f'{args.mode}.dec',
             T / f'{args.mode}.dec',
