@@ -11,7 +11,7 @@
 ## 1. 屏幕上的 iPod
 
 <p>
-  <img src="tour/clio-home.jpg" width="150" alt="ClioPod 首页：radio、music、podcasts、videos、photos、memos、clock、fitness、emulator、settings 的字堆列表，下方是最近一首歌的 QuickPlay 卡片">
+  <img src="tour/clio-home.jpg" width="150" alt="ClioPod 首页：radio、music、podcasts、audiobooks、videos、photos、memos、clock、fitness、emulator、settings 的字堆列表">
   <img src="tour/home-replica.jpg" width="150" alt="复刻模式下的 App：iPod nano 7G 机身显示由 App 复刻的 nano 主屏，有音乐、视频、健身、播客、照片和收音机">
   <img src="tour/firmware-home.jpg" width="150" alt="真固件模式下的 App：同样的 nano 7G 机身显示原厂固件画出的主屏">
   <img src="tour/firmware-language-picker.jpg" width="150" alt="nano 7G 固件自带的选择语言界面，已选中 English (US)，右上角是 Done 按钮">
