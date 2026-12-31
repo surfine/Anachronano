@@ -121,7 +121,7 @@ shasum -a 256 -c SHA256SUMS
 - 播放视频时可能会掉帧。
 - 通讯录、日历、提醒事项和备忘录中的中文显示为拼音，省略重音和表情符号；通讯录只能在 iOS 中删除。
 - 未测试真机 AirPods，也未测试通过 USB 与 iTunes 或 Finder 同步。
-- App Store 版本在 TestFlight 上测试；它用解释器运行固件（不用 JIT），也没有内建的应用浏览器。
+- App Store 版本在 TestFlight 上测试；它用解释器运行固件（不用 JIT），也没有内建的应用浏览器，Replica 画面使用自绘素材而不是从固件提取的位图。
 - macOS 下载版仅支持 Apple Silicon，且没有经过公证；Intel Mac 请从源码构建。
 - 本仓库及其发布版不含 Apple 固件、磁盘映像或第三方自制 App；固件目录由 `./anachronano setup` 从你自己的 iPod 生成。
 

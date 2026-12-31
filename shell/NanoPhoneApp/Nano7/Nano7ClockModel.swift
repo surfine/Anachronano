@@ -317,7 +317,7 @@ final class Nano7ClockModel {
 /// one is converted there on first use.
 enum Nano7AlertSoundFiles {
     static func source(_ sound: PlayerAlertSound) -> URL? {
-        let url = Bundle.main.url(forResource: "NanoAssets7", withExtension: nil)?
+        let url = ReplicaAssetFolder.url(nano6: false)?
             .appending(path: "Sounds/\(sound.fileName)")
         return url.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
     }

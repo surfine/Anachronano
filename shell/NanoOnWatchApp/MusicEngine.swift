@@ -295,7 +295,7 @@ final class PlayerNowPlayingSession: MediaSessionRepresentable {
             contentTrackID = nil
             var art: Artwork?
             #if SELF_EDITION
-            if let url = Bundle.main.url(forResource: "n6_1395", withExtension: "png", subdirectory: "NanoAssets/Images"),
+            if let url = Bundle.main.url(forResource: "n6_1395", withExtension: "png", subdirectory: "\(ReplicaAssetFolder.name(nano6: true))/Images"),
                let data = try? Data(contentsOf: url) {
                 art = Artwork(id: "radio-art") { _ in try ArtworkRepresentation(data: data) }
             }
@@ -363,7 +363,7 @@ final class PlayerNowPlayingSession: MediaSessionRepresentable {
         } else {
             #if SELF_EDITION
             if let url = Bundle.main.url(forResource: t.displayArtworkAsset, withExtension: "png",
-                                         subdirectory: "NanoAssets/Images") {
+                                         subdirectory: "\(ReplicaAssetFolder.name(nano6: true))/Images") {
                 data = try? Data(contentsOf: url)
             } else {
                 data = nil

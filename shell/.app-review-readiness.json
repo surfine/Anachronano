@@ -1,5 +1,5 @@
 {
-  "build": "1.0.1 (12)",
+  "build": "1.0.1 (13)",
   "checked_on": "2026-12-31",
   "enforce": false,
   "checks": {
@@ -15,7 +15,7 @@
     "demo_account": "Anachronano has no accounts and no sign-in. The reviewer needs no credentials: the app opens in Replica mode, which works without any firmware.",
     "live_backend": "No server of ours. Replica mode works on-device; Music uses the user's Apple Music library through MusicKit, Radio reads the public radio-browser.info directory and Podcasts searches the iTunes directory. Firmware mode runs only the folder the user places in Documents and downloads nothing.",
     "review_notes": "App Review Information and TestFlight Test Details describe the app as an emulator for user-supplied firmware with no bundled firmware, ROM or Apple software and no runtime downloads. The older notes that linked to Anachronano-firmware.zip in GitHub Releases were removed on 2026-12-31, and that asset was deleted from the v1.0.1 release the same day. The notes also state the Search History label, the More menu, Replica mode features, the Apps import (no online app catalogue in this build), the screenshot permission, AR (camera) and the five-tap Version easter egg.",
-    "screenshots_match_build": "Five composed screenshots (firmware nano 7G, firmware nano 6G, Replica, Files, Sync) were rendered from the 1.0.1 (9) simulator captures and uploaded to the 6.1/6.3-inch slot on 2026-12-31, replacing the raw captures. The screens they show are unchanged in build 12: the App Store build only hides the JIT Settings row and removes the embedded napps.store browser, neither of which appears in the five screens. The 6.9-inch slot is optional and left empty.",
+    "screenshots_match_build": "Five composed screenshots (firmware nano 7G, firmware nano 6G, Replica, Files, Sync) were rendered from the 1.0.1 (9) simulator captures and uploaded to the 6.1/6.3-inch slot on 2026-12-31, replacing the raw captures. The screens were captured from build 9. Build 13 hides the JIT Settings row and the embedded napps.store browser as before, but its Replica now uses self-made artwork, so the Replica screenshot is stale: recapture it from the own-artwork build and re-upload before App Store submission. The 6.9-inch slot is optional and left empty.",
     "account_deletion_device_test": "No accounts exist in the app, so there is nothing to delete.",
     "privacy_labels_match_runtime": "App Privacy is published as Search History under Data Not Linked to You, used for App Functionality. Radio and podcast searches send the typed term to public directories (radio-browser.info, iTunes Search API) with no account or identifier attached. The bundle manifest declares the same data type as not linked and not used for tracking, and the privacy policy lists it. The app links no analytics, ads or crash SDK and keeps its data in the app's own Documents folder.",
     "iap_reachable_by_reviewer": "The app has no in-app purchases."

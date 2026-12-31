@@ -10,7 +10,7 @@ final class Nano7Assets {
     static let shared = Nano7Assets()
 
     private let images = NSCache<NSNumber, UIImage>()
-    private let base = Bundle.main.url(forResource: "NanoAssets7", withExtension: nil)
+    private let base = ReplicaAssetFolder.url(nano6: false)
     private var fontDescriptors: [String: CTFontDescriptor] = [:]
     private var fonts: [String: Font] = [:]
     private(set) var strings: [String: [String: String]] = [:]

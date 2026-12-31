@@ -15,7 +15,37 @@ SHELL_DIR="$ROOT/shell"
 ARCHIVE="${1:-$ROOT/build/ios27/AnachronanoPhone.xcarchive}"
 EXPORT="${2:-$ROOT/build/ios27/appstore-export}"
 
-(cd "$SHELL_DIR" && xcodegen generate)
+# The App Store copy uses the self-made Replica artwork (Resources/OwnAssets7 and
+# OwnAssets6). The firmware-extracted folders stay on disk for the sideload build but
+# are moved aside here so xcodegen leaves them out of the App Store project.
+STASH="$(mktemp -d "${TMPDIR:-/tmp}/anachronano-appstore-extracted.XXXXXX")"
+restore_extracted() {
+  for d in NanoAssets NanoAssets7; do
+    [ -e "$STASH/$d" ] && mv "$STASH/$d" "$SHELL_DIR/Resources/$d"
+  done
+  rmdir "$STASH" 2>/dev/null || true
+}
+trap restore_extracted EXIT
+for d in NanoAssets NanoAssets7; do
+  if [ -e "$SHELL_DIR/Resources/$d" ]; then mv "$SHELL_DIR/Resources/$d" "$STASH/$d"; fi
+done
+# xcodegen keeps a folder reference even for a missing optional folder, so the App
+# Store project is generated from a copy of project.yml without the two entries.
+python3 - "$SHELL_DIR/project.yml" "$STASH/project-appstore.yml" <<'PY'
+import sys
+src, dst = sys.argv[1], sys.argv[2]
+out, skip = [], False
+for ln in open(src).read().splitlines():
+    if ln.strip() in ('- path: Resources/NanoAssets', '- path: Resources/NanoAssets7'):
+        skip = True
+        continue
+    if skip and ln.startswith('        '):
+        continue
+    skip = False
+    out.append(ln)
+open(dst, 'w').write('\n'.join(out) + '\n')
+PY
+(cd "$SHELL_DIR" && xcodegen generate --spec "$STASH/project-appstore.yml" --project "$SHELL_DIR" --project-root "$SHELL_DIR")
 xcodebuild -project "$SHELL_DIR/AnachronanoPhone.xcodeproj" -scheme AnachronanoPhone -configuration Release \
   -destination "generic/platform=iOS" -archivePath "$ARCHIVE" \
   -allowProvisioningUpdates DEVELOPMENT_TEAM=DQ45KFVHJ8 CODE_SIGN_STYLE=Automatic \

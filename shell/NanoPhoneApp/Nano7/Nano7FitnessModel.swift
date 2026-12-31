@@ -104,7 +104,7 @@ final class Nano7FitnessModel: ClioWorkoutPeer {
         settings = UserDefaults.standard.data(forKey: Nano7FitnessSettings.defaultsKey)
             .flatMap { try? JSONDecoder().decode(Nano7FitnessSettings.self, from: $0) }
             ?? Nano7FitnessSettings(usesMetric: metric)
-        templates = Bundle.main.url(forResource: "NanoAssets7", withExtension: nil)
+        templates = ReplicaAssetFolder.url(nano6: false)
             .map { $0.appending(path: "Fitness/templates.json") }
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap { try? JSONDecoder().decode([Nano7TrainerTemplate].self, from: $0) } ?? []
@@ -744,7 +744,7 @@ final class Nano7FitnessVoice: NSObject, AVAudioPlayerDelegate {
 
     private func pack(_ name: String) -> Pack? {
         if let p = packs[name] { return p }
-        guard let dir = Bundle.main.url(forResource: "NanoAssets7", withExtension: nil)?.appending(path: "Fitness/Voices"),
+        guard let dir = ReplicaAssetFolder.url(nano6: false)?.appending(path: "Fitness/Voices"),
               let json = try? Data(contentsOf: dir.appending(path: "\(name).json")),
               let obj = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
               let phrases = obj["phrases"] as? [String: [Int]],

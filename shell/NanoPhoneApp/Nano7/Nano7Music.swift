@@ -1463,7 +1463,7 @@ private enum Nano7ShakeSound {
     private static var player: AVAudioPlayer?
 
     static func play() {
-        guard let url = Bundle.main.url(forResource: "NanoAssets7", withExtension: nil)?
+        guard let url = ReplicaAssetFolder.url(nano6: false)?
             .appending(path: "Sounds/shake.wav") else { return }
         player = try? AVAudioPlayer(contentsOf: url)
         player?.play()

@@ -10,7 +10,7 @@ settings:
   base:
     DEVELOPMENT_TEAM: DQ45KFVHJ8
     MARKETING_VERSION: "1.0.1"
-    CURRENT_PROJECT_VERSION: "12"
+    CURRENT_PROJECT_VERSION: "13"
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
@@ -52,6 +52,14 @@ targets:
         type: folder
         optional: true
       - path: Resources/NanoAssets7
+        buildPhase: resources
+        type: folder
+        optional: true
+      - path: Resources/OwnAssets6
+        buildPhase: resources
+        type: folder
+        optional: true
+      - path: Resources/OwnAssets7
         buildPhase: resources
         type: folder
         optional: true

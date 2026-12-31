@@ -166,12 +166,23 @@ public struct SettingsLegalView: View {
     @Bindable var store: PlayerOSStore
 
     private static let text: String = {
+        #if APP_STORE_BUILD
+        // The App Store copy ships no firmware text; it states its own position instead.
+        return """
+        Anachronano is an independent project and is not affiliated with, endorsed by or sponsored by Apple.
+
+        iPod, iPod nano, iPhone and iOS are trademarks of Apple Inc.
+
+        Anachronano ships no Apple firmware, boot ROM or disk image. Firmware is copied into the app only by the user, from hardware the user owns.
+        """
+        #else
         if let url = Bundle.main.url(
             forResource: "legal", withExtension: "txt"
         ), let loaded = try? String(contentsOf: url, encoding: .utf8) {
             return loaded
         }
         return "Legal information is unavailable."
+        #endif
     }()
 
     public var body: some View {

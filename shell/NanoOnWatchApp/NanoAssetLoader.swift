@@ -26,7 +26,7 @@ public final class NanoAssetLoader {
         guard let url = Bundle.main.url(
             forResource: name,
             withExtension: "png",
-            subdirectory: "NanoAssets/Images"
+            subdirectory: "\(ReplicaAssetFolder.name(nano6: true))/Images"
         ),
               let image = UIImage(contentsOfFile: url.path)
         else {
@@ -42,7 +42,7 @@ public final class NanoAssetLoader {
         guard let url = Bundle.main.url(
             forResource: base,
             withExtension: ext,
-            subdirectory: "NanoAssets/Sounds"
+            subdirectory: "\(ReplicaAssetFolder.name(nano6: true))/Sounds"
         ) else { return }
         do {
             audioPlayer = try AVAudioPlayer(contentsOf: url)
