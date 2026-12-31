@@ -7702,19 +7702,19 @@
         }
       }
     },
-    "Firmware is not included; you supply your own firmware folder. Anachronano is not affiliated with, endorsed by, or sponsored by Apple Inc. iPod and iPod nano are trademarks of Apple Inc.": {
+    "Firmware is not included; you supply your own firmware folder. iPod and iPod nano are trademarks of Apple Inc.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "不含固件；固件文件夹由你自行提供。Anachronano 与 Apple Inc. 无关联，亦未获其认可或赞助。iPod 和 iPod nano 是 Apple Inc. 的商标。"
+            "value": "不含固件；固件文件夹由你自行提供。iPod 和 iPod nano 是 Apple Inc. 的商标。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "不含韌體；韌體資料夾由你自行提供。Anachronano 與 Apple Inc. 無關，亦未獲其認可或贊助。iPod 與 iPod nano 是 Apple Inc. 的商標。"
+            "value": "不含韌體；韌體資料夾由你自行提供。iPod 與 iPod nano 是 Apple Inc. 的商標。"
           }
         }
       }

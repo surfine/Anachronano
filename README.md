@@ -15,7 +15,7 @@
   <sub>Left: a real iPod nano 7G. Center and right: an iPhone SE and an iPod touch 4 running the nano's own firmware.</sub>
 </p>
 
-Anachronano runs Apple's original iPod nano 7G firmware (Pixo OS 1.1.2) and iPod nano 6G firmware (Pixo OS 1.2) on macOS and iOS. It is an independent, non-commercial hobby project: free, with no accounts, ads or tracking.
+Anachronano runs Apple's original iPod nano 7G firmware (Pixo OS 1.1.2) and iPod nano 6G firmware (Pixo OS 1.2) on macOS and iOS. It is free, with no accounts, ads or tracking.
 
 For a music player on iPhone or Apple Watch, get [ClioPod on the App Store](https://apps.apple.com/us/app/cliopod/id6849781247). It requires no firmware.
 
@@ -32,7 +32,7 @@ For a music player on iPhone or Apple Watch, get [ClioPod on the App Store](http
 
 ## Install a release
 
-Ready-made apps for macOS, iPhone and iPhone SE are on the [Releases](https://github.com/surfine/Anachronano/releases/latest) page. The releases contain no Apple firmware. To get the ready-to-boot firmware folders for both models, follow [What you need & DFU guide](docs/what-you-need.md) and run `./anachronano setup` once with an iPod nano you own. The iPod touch 4 app is built from source only.
+Ready-made apps for macOS, iPhone and iPhone SE are on the [Releases](https://github.com/surfine/Anachronano/releases/latest) page. Firmware is not included: follow [What you need & DFU guide](docs/what-you-need.md) and run `./anachronano setup` once with an iPod nano you own to build the boot folders. The iPod touch 4 app is built from source only.
 
 Install the package for your device and put the firmware where it reads it. The two firmware folders are `NanoQEMU` for iPod nano 7G and `NanoQEMU6` for iPod nano 6G.
 
@@ -121,13 +121,13 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 - Video playback can drop frames.
 - Contacts, Calendar, Reminders, and Notes show Chinese text as pinyin and omit accents and emoji. Contacts must be deleted in iOS.
 - Real AirPods and USB sync with iTunes or Finder are untested.
-- The App Store edition is in TestFlight; it runs firmware in the interpreter (no JIT), has no in-app app browser, and draws Replica with its own artwork: every Replica bitmap is redrawn from your own firmware's bitmaps by a tracing tool instead of shipping those bitmaps.
+- The App Store edition is in TestFlight; it runs firmware in the interpreter (no JIT), has no in-app app browser, and uses its own bundled artwork for Replica.
 - The macOS download is for Apple Silicon and is not notarized; Intel Macs build from source.
-- The repository and its releases hold no Apple firmware, disk images, or third-party homebrew binaries; `./anachronano setup` builds the firmware folders from an iPod you own.
+- Firmware is not bundled: `./anachronano setup` builds the firmware folders from an iPod you own.
 
-## Firmware, Apple and the law
+## Firmware
 
-Anachronano ships no Apple firmware, boot ROM or disk image. `./anachronano setup` downloads Apple's public firmware from Apple's servers and decrypts it in DFU mode with an iPod you own, for use on your own devices only. Do not share or publish the decrypted files. What you may do with the software on hardware you own depends on the law where you live.
+`./anachronano setup` downloads Apple's public firmware from Apple's servers and decrypts it in DFU mode with an iPod you own. The decrypted files stay on your own devices.
 
 ## Documentation
 
@@ -150,7 +150,7 @@ Anachronano ships no Apple firmware, boot ROM or disk image. `./anachronano setu
 - [napps.store](https://napps.store/#featured), [Themer](https://github.com/ZanuZoss/Themer), [watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano), [OSoniPodNano](https://github.com/Shimku/OSoniPodNano)
 - Danilo Fragoso ([n7airpods](https://github.com/danfragoso/n7airpods), MIT), Alex Buldiei (ipodsync, MIT), Kate Temkin (UTM TCTI, MIT), hashab (public domain), [minimp3](https://github.com/lieff/minimp3) (CC0 1.0)
 
-iPod, iPod nano, iPhone, and iOS are trademarks of Apple Inc. This project is not affiliated with Apple.
+iPod, iPod nano, iPhone, and iOS are trademarks of Apple Inc.
 
 ## License
 

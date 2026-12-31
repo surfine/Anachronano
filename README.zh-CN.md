@@ -15,7 +15,7 @@
   <sub>左：真机 iPod nano 7G。中、右：运行原厂 nano 固件的 iPhone SE 与 iPod touch 4。</sub>
 </p>
 
-Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.2）和 iPod nano 6G（Pixo OS 1.2）固件。这是一个独立的、非商业的兴趣项目：免费、无账号、无广告、无追踪。
+Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.2）和 iPod nano 6G（Pixo OS 1.2）固件。免费使用，无账号、无广告、无追踪。
 
 如果只想在 iPhone 或 Apple Watch 上听音乐，可以从 App Store 下载 [ClioPod](https://apps.apple.com/us/app/cliopod/id6849781247)，无需准备固件。
 
@@ -32,7 +32,7 @@ Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.
 
 ## 安装发布版
 
-macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.com/surfine/Anachronano/releases/latest) 页面。发布版不含 Apple 固件。要得到两款机型可直接启动的固件目录，请按[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)用你自己的 iPod nano 运行一次 `./anachronano setup`。iPod touch 4 只能从源码构建。
+macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.com/surfine/Anachronano/releases/latest) 页面。固件不随包提供：要得到两款机型可直接启动的固件目录，请按[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)用你自己的 iPod nano 运行一次 `./anachronano setup`。iPod touch 4 只能从源码构建。
 
 按设备安装，并把固件放到对应位置。两个固件目录是 `NanoQEMU`（iPod nano 7G）和 `NanoQEMU6`（iPod nano 6G）。
 
@@ -121,13 +121,13 @@ shasum -a 256 -c SHA256SUMS
 - 播放视频时可能会掉帧。
 - 通讯录、日历、提醒事项和备忘录中的中文显示为拼音，省略重音和表情符号；通讯录只能在 iOS 中删除。
 - 未测试真机 AirPods，也未测试通过 USB 与 iTunes 或 Finder 同步。
-- App Store 版本在 TestFlight 上测试；它用解释器运行固件（不用 JIT），也没有内建的应用浏览器，Replica 画面使用自绘素材：所有 Replica 位图都由自己的描摹工具从你自己固件的位图重画，而不是直接打包那些位图。
+- App Store 版本在 TestFlight 上测试；它用解释器运行固件（不用 JIT），也没有内建的应用浏览器，Replica 画面使用自带素材。
 - macOS 下载版仅支持 Apple Silicon，且没有经过公证；Intel Mac 请从源码构建。
-- 本仓库及其发布版不含 Apple 固件、磁盘映像或第三方自制 App；固件目录由 `./anachronano setup` 从你自己的 iPod 生成。
+- 固件不随包提供：固件目录由 `./anachronano setup` 从你自己的 iPod 生成。
 
-## 固件、Apple 与法律
+## 固件
 
-Anachronano 不分发任何 Apple 固件、启动 ROM 或磁盘映像。`./anachronano setup` 从 Apple 的服务器下载 Apple 公开的固件，并用你自己的 iPod 在 DFU 模式下解密，仅供你在自己的设备上使用。请不要分享或公开发布解密后的文件。你对自己设备上的软件可以做什么，取决于你所在地区的法律。
+`./anachronano setup` 从 Apple 的服务器下载 Apple 公开的固件，并用你自己的 iPod 在 DFU 模式下解密。解密出的文件留在你自己的设备上。
 
 ## 文档
 
@@ -150,7 +150,7 @@ Anachronano 不分发任何 Apple 固件、启动 ROM 或磁盘映像。`./anach
 - [napps.store](https://napps.store/#featured)、[Themer](https://github.com/ZanuZoss/Themer)、[watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano)、[OSoniPodNano](https://github.com/Shimku/OSoniPodNano)
 - Danilo Fragoso（[n7airpods](https://github.com/danfragoso/n7airpods)，MIT）、Alex Buldiei（ipodsync，MIT）、Kate Temkin（UTM TCTI，MIT）、hashab（公有领域）、[minimp3](https://github.com/lieff/minimp3)（CC0 1.0）
 
-iPod、iPod nano、iPhone 和 iOS 是 Apple Inc. 的商标。本项目与 Apple 无关。
+iPod、iPod nano、iPhone 和 iOS 是 Apple Inc. 的商标。
 
 ## 许可
 
