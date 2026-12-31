@@ -6,7 +6,7 @@ English | [简体中文](what-you-need.zh-CN.md)
 
 The [Releases](../README.md#install-a-release) page distributes the apps only and contains no Apple firmware. To get ready-to-boot firmware folders for both models, decrypt the firmware from an iPod you own as described on this page.
 
-This page is for decrypting Apple's firmware yourself from an iPod you own, or building your own firmware folders from source. Because Apple encrypts iPod nano firmware with a hardware key built into each chip, you connect your own iPod nano to your Mac once so `./anachronano setup` can read its 64 KiB boot ROM and decrypt Apple's official firmware. This process is read-only and leaves your iPod's music and settings untouched. The build tools in [Build](build.md) are not needed for the wizard (except `arm-none-eabi-gcc` for nano 6G).
+This page is for decrypting Apple's firmware yourself from an iPod you own, or building your own firmware folders from source. Because Apple encrypts iPod nano firmware with a hardware key built into each chip, you connect your own iPod nano to your Mac once so `./anachronano setup` can read its 64 KiB boot ROM and decrypt Apple's official firmware. This process is read-only and leaves your iPod's music and settings untouched. Use it only with an iPod you own, and keep the decrypted files for your own devices: do not share or publish them. The build tools in [Build](build.md) are not needed for the wizard (except `arm-none-eabi-gcc` for nano 6G).
 
 ## Before you start
 

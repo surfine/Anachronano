@@ -15,7 +15,7 @@
   <sub>左：真机 iPod nano 7G。中、右：运行原厂 nano 固件的 iPhone SE 与 iPod touch 4。</sub>
 </p>
 
-Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.2）和 iPod nano 6G（Pixo OS 1.2）固件。
+Anachronano 在 macOS 和 iOS 上运行 Apple 原厂 iPod nano 7G（Pixo OS 1.1.2）和 iPod nano 6G（Pixo OS 1.2）固件。这是一个独立的、非商业的兴趣项目：免费、无账号、无广告、无追踪。
 
 如果只想在 iPhone 或 Apple Watch 上听音乐，可以从 App Store 下载 [ClioPod](https://apps.apple.com/us/app/cliopod/id6849781247)，无需准备固件。
 
@@ -78,7 +78,7 @@ shasum -a 256 -c SHA256SUMS
 
 ## 从源码构建
 
-想直接用发布版里的固件目录，见[安装发布版](#安装发布版)。如果想自己解密固件，你需要一台 Mac、一台你自己的真机 iPod nano 6G 或 7G（仅需进入 DFU 模式解密 Apple 官方固件，不会修改或清空你的 iPod 数据），以及 [wInd3x](https://github.com/freemyipod/wInd3x)。
+想直接用现成的 App，见[安装发布版](#安装发布版)。如果想自己解密固件，你需要一台 Mac、一台你自己的真机 iPod nano 6G 或 7G（仅需进入 DFU 模式解密 Apple 官方固件，不会修改或清空你的 iPod 数据），以及 [wInd3x](https://github.com/freemyipod/wInd3x)。
 
 1. 在 Mac 上安装构建依赖：
    ```sh
@@ -124,6 +124,10 @@ shasum -a 256 -c SHA256SUMS
 - App Store 版本在 TestFlight 上测试；它用解释器运行固件（不用 JIT），也没有内建的应用浏览器。
 - macOS 下载版仅支持 Apple Silicon，且没有经过公证；Intel Mac 请从源码构建。
 - 本仓库及其发布版不含 Apple 固件、磁盘映像或第三方自制 App；固件目录由 `./anachronano setup` 从你自己的 iPod 生成。
+
+## 固件、Apple 与法律
+
+Anachronano 不分发任何 Apple 固件、启动 ROM 或磁盘映像。`./anachronano setup` 从 Apple 的服务器下载 Apple 公开的固件，并用你自己的 iPod 在 DFU 模式下解密，仅供你在自己的设备上使用。请不要分享或公开发布解密后的文件。你对自己设备上的软件可以做什么，取决于你所在地区的法律。
 
 ## 文档
 

@@ -6,7 +6,7 @@
 
 [Releases](../README.zh-CN.md#安装发布版) 页面只分发 App，不包含 Apple 固件。要得到两款机型可直接启动的固件目录，请按本页说明用你自己拥有的 iPod 解密固件。
 
-本页说明如何用你自己拥有的 iPod 解密 Apple 固件，或从源码构建自己的固件目录。Apple 用芯片内置的硬件密钥加密了 iPod nano 固件，所以你需要把自己的真机 iPod nano 连到 Mac 上一次，由 `./anachronano setup` 读取 64 KiB 启动 ROM 并解密 Apple 官方固件。整个过程只读，不会改动你 iPod 里的音乐和设置。向导不需要[构建指南](build.zh-CN.md)里的那些构建工具（nano 6G 除外，它需要 `arm-none-eabi-gcc`）。
+本页说明如何用你自己拥有的 iPod 解密 Apple 固件，或从源码构建自己的固件目录。Apple 用芯片内置的硬件密钥加密了 iPod nano 固件，所以你需要把自己的真机 iPod nano 连到 Mac 上一次，由 `./anachronano setup` 读取 64 KiB 启动 ROM 并解密 Apple 官方固件。整个过程只读，不会改动你 iPod 里的音乐和设置。请只用你自己拥有的 iPod 执行这一流程；解密出的文件仅供你在自己的设备上使用，不要分享或公开发布。向导不需要[构建指南](build.zh-CN.md)里的那些构建工具（nano 6G 除外，它需要 `arm-none-eabi-gcc`）。
 
 ## 开始之前
 

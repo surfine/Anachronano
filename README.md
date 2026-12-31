@@ -15,7 +15,7 @@
   <sub>Left: a real iPod nano 7G. Center and right: an iPhone SE and an iPod touch 4 running the nano's own firmware.</sub>
 </p>
 
-Anachronano runs Apple's original iPod nano 7G firmware (Pixo OS 1.1.2) and iPod nano 6G firmware (Pixo OS 1.2) on macOS and iOS.
+Anachronano runs Apple's original iPod nano 7G firmware (Pixo OS 1.1.2) and iPod nano 6G firmware (Pixo OS 1.2) on macOS and iOS. It is an independent, non-commercial hobby project: free, with no accounts, ads or tracking.
 
 For a music player on iPhone or Apple Watch, get [ClioPod on the App Store](https://apps.apple.com/us/app/cliopod/id6849781247). It requires no firmware.
 
@@ -78,7 +78,7 @@ shasum -a 256 -c SHA256SUMS
 
 ## Build from source
 
-To use the prebuilt firmware folder instead, see [Install a release](#install-a-release). To decrypt the firmware yourself, you need a Mac, your own physical iPod nano 6G or 7G (used once in DFU mode to decrypt Apple's official firmware; your iPod's data is never modified), and [wInd3x](https://github.com/freemyipod/wInd3x).
+To use a ready-made app instead, see [Install a release](#install-a-release). To decrypt the firmware yourself, you need a Mac, your own physical iPod nano 6G or 7G (used once in DFU mode to decrypt Apple's official firmware; your iPod's data is never modified), and [wInd3x](https://github.com/freemyipod/wInd3x).
 
 1. Install build tools on your Mac:
    ```sh
@@ -124,6 +124,10 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 - The App Store edition is in TestFlight; it runs firmware in the interpreter (no JIT) and has no in-app app browser.
 - The macOS download is for Apple Silicon and is not notarized; Intel Macs build from source.
 - The repository and its releases hold no Apple firmware, disk images, or third-party homebrew binaries; `./anachronano setup` builds the firmware folders from an iPod you own.
+
+## Firmware, Apple and the law
+
+Anachronano ships no Apple firmware, boot ROM or disk image. `./anachronano setup` downloads Apple's public firmware from Apple's servers and decrypts it in DFU mode with an iPod you own, for use on your own devices only. Do not share or publish the decrypted files. What you may do with the software on hardware you own depends on the law where you live.
 
 ## Documentation
 
