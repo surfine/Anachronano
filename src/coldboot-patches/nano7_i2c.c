@@ -1,5 +1,5 @@
 /*
- * nano7_i2c.c -- S3C-style I2C controllers for the iPod nano 7G (S5L8747):
+ * nano7_i2c.c -- S3C-style I2C controllers for the iPod nano 7G (S5L8740):
  * bus 0 at 0x3c600000 (VIC IRQ 21), bus 1 at 0x3c900000 (VIC IRQ 22).
  *
  * Register use, as the RetailOS IRAM driver drives it (0x22000522..

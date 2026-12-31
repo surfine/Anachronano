@@ -1,6 +1,6 @@
 /*
  * nano7_unimpl.h -- catch-all unimplemented MMIO logger for the iPod nano 7G
- * (S5L8747-class) machine. See nano7_unimpl.c.
+ * (S5L8740) machine. See nano7_unimpl.c.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */

@@ -1,6 +1,6 @@
 /*
  * nano7_spicmd.c -- 0x3de00000 serial register-command engine for the
- * iPod nano 7G (S5L8747). Clock gate 0x35, interrupt VIC IRQ 52.
+ * iPod nano 7G (S5L8740). Clock gate 0x35, interrupt VIC IRQ 52.
  *
  * Register use, as RetailOS drives it (Session 8 RE):
  *   +0x00  config        init writes 0x1703 (0x800ad94)

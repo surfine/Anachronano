@@ -5,7 +5,7 @@ let package = Package(
     name: "NanoOnWatchCore",
     platforms: [
         .watchOS("27.0"),
-        .iOS("27.0"),
+        .iOS("26.0"),
         .macOS(.v15),
         .tvOS("27.0"),
     ],

@@ -1,9 +1,14 @@
 import AVFoundation
+import Foundation
 import NanoOnWatchCore
 import struct NanoOnWatchCore.MusicTrack
 import NowPlaying
 import Observation
 import os
+#if os(iOS)
+import MediaPlayer
+import UIKit
+#endif
 
 private func audioRate(_ track: MusicTrack, speed: PlaybackSpeed) -> Float {
     if track.mediaKind == .podcast {
@@ -37,7 +42,13 @@ final class AudioSessionCoordinator {
                 try session.setCategory(.record, mode: .default, options: [])
                 try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
             }
-            let ok = try await session.activate(options: [])
+            let ok: Bool
+            if #available(iOS 27.0, *) {
+                ok = try await session.activate(options: [])
+            } else {
+                try session.setActive(true)
+                ok = true
+            }
             Self.log.info("audio session \(String(describing: use), privacy: .public) activated=\(ok, privacy: .public)")
             active = ok ? use : nil
             return ok
@@ -218,13 +229,55 @@ final class MusicEngine: NSObject, AVAudioPlayerDelegate {
     }
 }
 
-/// The app's entry in the system Now Playing (NowPlaying framework, watchOS 27):
-/// what is playing, and the commands the Digital Crown, the Now Playing app and
-/// headphone controls send back. One entry for the whole app: it shows the song
-/// while music plays and the station while the radio is the audio source.
+@MainActor
+protocol NowPlayingBackend: AnyObject {
+    func becomePrimary() async
+    func update(from store: PlayerOSStore)
+}
+
+/// The app's entry in the system Now Playing. iOS 27 uses the Now Playing
+/// framework; iOS 26 publishes the same song, station and controls through
+/// MediaPlayer.
+@MainActor
+final class PlayerNowPlayingSession {
+    private let backend: any NowPlayingBackend
+
+    init(store: PlayerOSStore, library: LibraryStore?) {
+        #if DEBUG
+        // A QA launch argument (`-nanoLegacyNowPlaying YES`) exercises the iOS 26
+        // path on a newer system.
+        let legacy = UserDefaults.standard.bool(forKey: "nanoLegacyNowPlaying")
+        #else
+        let legacy = false
+        #endif
+        if #available(iOS 27.0, *), !legacy {
+            backend = ModernNowPlayingBackend(store: store, library: library)
+        } else {
+            #if os(iOS)
+            backend = LegacyNowPlayingBackend(store: store, library: library)
+            #else
+            backend = ModernNowPlayingBackend(store: store, library: library)
+            #endif
+        }
+    }
+
+    func becomePrimary() async {
+        await backend.becomePrimary()
+    }
+
+    func update(from store: PlayerOSStore) {
+        backend.update(from: store)
+    }
+}
+
+/// The iOS 27 entry in the system Now Playing (NowPlaying framework): what is
+/// playing, and the commands the Digital Crown, the Now Playing app and headphone
+/// controls send back. One entry for the whole app: it shows the song while music
+/// plays and the station while the radio is the audio source.
+@available(iOS 27.0, *)
 @MainActor
 @Observable
-final class PlayerNowPlayingSession: MediaSessionRepresentable {
+final class ModernNowPlayingBackend: NowPlayingBackend, MediaSessionRepresentable {
     nonisolated let id = AppIdentity.logSubsystem + ".music"
     private(set) var content: (any MediaContentRepresentable)?
     private(set) var playbackSnapshot: MediaPlaybackSnapshot?
@@ -232,7 +285,7 @@ final class PlayerNowPlayingSession: MediaSessionRepresentable {
 
     @ObservationIgnored private let store: PlayerOSStore
     @ObservationIgnored private let library: LibraryStore?
-    @ObservationIgnored private var session: MediaSession<PlayerNowPlayingSession>?
+    @ObservationIgnored private var session: MediaSession<ModernNowPlayingBackend>?
     @ObservationIgnored private var contentTrackID: String?
     @ObservationIgnored private var contentRating = -1
 
@@ -418,3 +471,314 @@ final class PlayerNowPlayingSession: MediaSessionRepresentable {
         return list
     }
 }
+
+#if os(iOS)
+/// The iOS 26 entry in the system Now Playing through MediaPlayer: the same song,
+/// station and controls as `ModernNowPlayingBackend`, published to the lock
+/// screen, Control Center and headphone controls directly.
+@MainActor
+final class LegacyNowPlayingBackend: NowPlayingBackend {
+    private let store: PlayerOSStore
+    private let library: LibraryStore?
+    private var targets: [(MPRemoteCommand, Any)] = []
+    private var artworkKey = ""
+    private var artworkImage: UIImage?
+
+    init(store: PlayerOSStore, library: LibraryStore?) {
+        self.store = store
+        self.library = library
+        update(from: store)
+    }
+
+    func becomePrimary() async {}
+
+    func update(from store: PlayerOSStore) {
+        if store.radio.isPlaying, let station = store.radio.currentStation {
+            publishRadio(store.radio, station)
+            return
+        }
+        guard let track = store.playback.currentTrack else {
+            clear()
+            return
+        }
+        publishTrack(track, store.playback)
+    }
+
+    // MARK: Publishing
+
+    private func clear() {
+        removeTargets()
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
+        artworkKey = ""
+        artworkImage = nil
+    }
+
+    private func publishTrack(_ t: MusicTrack, _ pb: PlaybackState) {
+        let zh = store.settings.language
+        let rate = audioRate(t, speed: pb.speed)
+        let title: String
+        let artist: String
+        let album: String
+        switch t.mediaKind {
+        case .song:
+            title = t.displayTitle(zh)
+            artist = t.displayArtist(zh)
+            album = t.displayAlbum(zh)
+        case .podcast, .iTunesU:
+            title = t.displayTitle(zh)
+            artist = t.displayAlbum(zh)
+            album = t.displayAlbum(zh)
+        case .audiobook:
+            title = t.displayAlbum(zh)
+            artist = t.displayArtist(zh)
+            album = t.displayAlbum(zh)
+        }
+        let duration = max(0, t.duration)
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: title,
+            MPMediaItemPropertyArtist: artist,
+            MPMediaItemPropertyAlbumTitle: album,
+            MPMediaItemPropertyPlaybackDuration: duration,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: min(max(0, pb.elapsed), duration),
+            MPNowPlayingInfoPropertyPlaybackRate: pb.isPlaying ? Double(rate) : 0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(rate),
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+        ]
+        if !t.composer.isEmpty { info[MPMediaItemPropertyComposer] = t.composer }
+        if !t.genre.isEmpty { info[MPMediaItemPropertyGenre] = t.genre }
+        if let art = artwork(for: t) { info[MPMediaItemPropertyArtwork] = art }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = pb.isPlaying ? .playing : .paused
+        configureTrackCommands(t, pb)
+        #if DEBUG
+        MusicEngine.log.debug("legacy now playing \(title, privacy: .public) playing=\(pb.isPlaying, privacy: .public) rate=\(rate, privacy: .public)")
+        #endif
+    }
+
+    private func publishRadio(_ radio: RadioState, _ station: RadioStation) {
+        let song = radio.nowPlayingSong
+        let program = song.map { $0.artist.isEmpty ? $0.title : "\($0.title) — \($0.artist)" }
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: station.name,
+            MPNowPlayingInfoPropertyIsLiveStream: true,
+            MPNowPlayingInfoPropertyPlaybackRate: radio.isLivePaused ? 0 : 1,
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+        ]
+        if let program, !program.isEmpty {
+            info[MPMediaItemPropertyArtist] = program
+            info[MPMediaItemPropertyAlbumTitle] = station.name
+        }
+        if let art = radioArtwork() { info[MPMediaItemPropertyArtwork] = art }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = radio.isLivePaused ? .paused : .playing
+        configureRadioCommands()
+        #if DEBUG
+        MusicEngine.log.debug("legacy now playing radio \(station.name, privacy: .public) paused=\(radio.isLivePaused, privacy: .public)")
+        #endif
+    }
+
+    // MARK: Artwork
+
+    nonisolated private static func mediaArtwork(_ image: UIImage) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: image.size) { @Sendable _ in image }
+    }
+
+    private func artwork(for t: MusicTrack) -> MPMediaItemArtwork? {
+        let key = "\(t.id)|\(t.artworkAsset)|\(t.artworkFile ?? "")"
+        if key != artworkKey {
+            artworkKey = key
+            artworkImage = loadArtwork(t)
+        }
+        guard let artworkImage else { return nil }
+        return Self.mediaArtwork(artworkImage)
+    }
+
+    private func loadArtwork(_ t: MusicTrack) -> UIImage? {
+        if let url = library?.artworkURL(for: t), let data = try? Data(contentsOf: url),
+           let image = UIImage(data: data) {
+            return image
+        }
+        #if SELF_EDITION
+        if let url = Bundle.main.url(forResource: t.displayArtworkAsset, withExtension: "png",
+                                     subdirectory: "\(ReplicaAssetFolder.name(nano6: true))/Images"),
+           let image = UIImage(contentsOfFile: url.path) {
+            return image
+        }
+        #endif
+        return nil
+    }
+
+    private func radioArtwork() -> MPMediaItemArtwork? {
+        #if SELF_EDITION
+        if artworkKey != "radio" {
+            artworkKey = "radio"
+            artworkImage = Bundle.main.url(forResource: "n6_1395", withExtension: "png",
+                                           subdirectory: "\(ReplicaAssetFolder.name(nano6: true))/Images")
+                .flatMap { UIImage(contentsOfFile: $0.path) }
+        }
+        guard let artworkImage else { return nil }
+        return Self.mediaArtwork(artworkImage)
+        #else
+        return nil
+        #endif
+    }
+
+    // MARK: Remote commands
+
+    private func removeTargets() {
+        let c = MPRemoteCommandCenter.shared()
+        for (command, target) in targets { command.removeTarget(target) }
+        targets = []
+        let commands: [MPRemoteCommand] = [
+            c.playCommand, c.pauseCommand, c.togglePlayPauseCommand,
+            c.nextTrackCommand, c.previousTrackCommand, c.changePlaybackPositionCommand,
+            c.skipBackwardCommand, c.changePlaybackRateCommand,
+            c.changeRepeatModeCommand, c.changeShuffleModeCommand,
+        ]
+        for command in commands { command.isEnabled = false }
+    }
+
+    private func add(_ command: MPRemoteCommand,
+                     _ handle: @escaping @MainActor (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus) {
+        command.isEnabled = true
+        targets.append((command, command.addTarget(handler: Self.onMain(handle))))
+    }
+
+    /// MediaPlayer documents no queue for command handlers: run on the main actor
+    /// whichever thread calls.
+    nonisolated private static func onMain(_ body: @escaping @MainActor (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus)
+        -> (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+        { @Sendable event in
+            nonisolated(unsafe) let e = event
+            if Thread.isMainThread { return MainActor.assumeIsolated { body(e) } }
+            return DispatchQueue.main.sync { MainActor.assumeIsolated { body(e) } }
+        }
+    }
+
+    private func configureRadioCommands() {
+        removeTargets()
+        let c = MPRemoteCommandCenter.shared()
+        add(c.togglePlayPauseCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.toggleLivePause()
+            return .success
+        }
+        add(c.playCommand) { [weak self] _ in
+            guard let self, self.store.radio.isLivePaused else { return .noActionableNowPlayingItem }
+            self.store.radio.livePause.resume(at: Date())
+            return .success
+        }
+        add(c.pauseCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.pauseRadio()
+            return .success
+        }
+        add(c.nextTrackCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.store.radio.seek(forward: true)
+            return .success
+        }
+        add(c.previousTrackCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.store.radio.seek(forward: false)
+            return .success
+        }
+    }
+
+    private func configureTrackCommands(_ t: MusicTrack, _ pb: PlaybackState) {
+        removeTargets()
+        let c = MPRemoteCommandCenter.shared()
+        add(c.playCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.store.playback.isPlaying = true
+            return .success
+        }
+        add(c.pauseCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.store.playback.isPlaying = false
+            return .success
+        }
+        add(c.togglePlayPauseCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.store.playback.togglePlayPause()
+            return .success
+        }
+        add(c.nextTrackCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.store.playback.nextTrack()
+            return .success
+        }
+        add(c.previousTrackCommand) { [weak self] _ in
+            guard let self else { return .noActionableNowPlayingItem }
+            self.store.playback.previousTrack()
+            return .success
+        }
+        add(c.changePlaybackPositionCommand) { [weak self] event in
+            guard let self, let e = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+            self.store.playback.seek(to: e.positionTime)
+            return .success
+        }
+        if t.isSpokenWord {
+            #if SELF_EDITION
+            let back: TimeInterval = 30 // the firmware's
+            #else
+            let back: TimeInterval = 15 // the system podcast player's
+            #endif
+            c.skipBackwardCommand.preferredIntervals = [NSNumber(value: back)]
+            add(c.skipBackwardCommand) { [weak self] event in
+                guard let self, let e = event as? MPSkipIntervalCommandEvent else { return .commandFailed }
+                self.store.playback.skipBackward(seconds: e.interval)
+                return .success
+            }
+            c.changePlaybackRateCommand.supportedPlaybackRates = [0.5, 1.0, 2.0].map { NSNumber(value: $0) }
+            add(c.changePlaybackRateCommand) { [weak self] event in
+                guard let self, let e = event as? MPChangePlaybackRateCommandEvent else { return .commandFailed }
+                self.store.playback.speed = PlaybackSpeed(rawValue: Double(e.playbackRate)) ?? .normal
+                return .success
+            }
+        } else {
+            c.changeRepeatModeCommand.currentRepeatType = switch pb.repeatMode {
+            case .off: .off
+            case .one: .one
+            case .all: .all
+            }
+            add(c.changeRepeatModeCommand) { [weak self] event in
+                guard let self, let e = event as? MPChangeRepeatModeCommandEvent else { return .commandFailed }
+                self.store.playback.repeatMode = switch e.repeatType {
+                case .one: .one
+                case .all: .all
+                default: .off
+                }
+                return .success
+            }
+            c.changeShuffleModeCommand.currentShuffleType = pb.isShuffle ? .items : .off
+            add(c.changeShuffleModeCommand) { [weak self] event in
+                guard let self, let e = event as? MPChangeShuffleModeCommandEvent else { return .commandFailed }
+                if (e.shuffleType != .off) != self.store.playback.isShuffle { self.store.playback.toggleShuffle() }
+                return .success
+            }
+        }
+    }
+
+    // MARK: Radio
+
+    private func toggleLivePause() {
+        if store.radio.isLivePaused {
+            store.radio.livePause.resume(at: Date())
+        } else {
+            pauseRadio()
+        }
+    }
+
+    /// With Live Pause off in Settings, pausing turns the radio off.
+    private func pauseRadio() {
+        if store.radio.livePauseEnabled {
+            store.radio.livePause.pause(at: Date())
+        } else {
+            store.radio.isPlaying = false
+        }
+    }
+}
+#endif
+

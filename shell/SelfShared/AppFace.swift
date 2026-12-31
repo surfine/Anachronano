@@ -12,8 +12,6 @@ nonisolated enum AppFace: String, Codable, Sendable, CaseIterable {
     static var choices: [AppFace] {
         #if os(watchOS)
         [.nano, .clio]
-        #elseif PUBLIC_EDITION
-        [.nano, .nano6]
         #else
         [.nano, .nano6, .clio]
         #endif
@@ -61,9 +59,14 @@ nonisolated struct FaceChoice: Codable, Equatable, Sendable {
     var changedAt: Date
 
     static func load(_ defaults: UserDefaults = .standard) -> FaceChoice {
-        defaults.data(forKey: defaultsKey).flatMap(decode)
-            // Never chosen: the nano, as before the faces could change.
-            ?? FaceChoice(face: .nano, changedAt: .distantPast)
+        if let saved = defaults.data(forKey: defaultsKey).flatMap(decode) { return saved }
+        #if PUBLIC_EDITION && os(iOS)
+        // New installs open on the ClioPod page; the nano bodies open from there.
+        return FaceChoice(face: .clio, changedAt: .distantPast)
+        #else
+        // Never chosen: the nano, as before the faces could change.
+        return FaceChoice(face: .nano, changedAt: .distantPast)
+        #endif
     }
 
     func save(_ defaults: UserDefaults = .standard) { defaults.set(payload, forKey: Self.defaultsKey) }

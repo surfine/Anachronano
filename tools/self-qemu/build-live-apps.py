@@ -156,7 +156,7 @@ exp.write_text("\n".join(pre + s for s in [
     "qemu_main", "ios_set_frame_cb", "ios_set_surface_cb", "ios_touch", "ios_multitouch",
     "ios_button", "ios_control", "ios_quit", "ios_set_paused", "ios_save_state",
     "ios_save_and_pause", "jit_rx_alloc"]) + "\n")
-pv = ["ios-simulator", "27.0", "27.0"] if plat == "sim" else ["ios", "15.0", "15.0"]
+pv = ["ios-simulator", "26.0", "27.0"] if plat == "sim" else ["ios", "15.0", "15.0"]
 o = str(out / "nanoqemu.o")
 subprocess.run(["xcrun", "ld", "-r", "-arch", "arm64", "-platform_version", *pv, "-o", o, *objs,
                 "-exported_symbols_list", str(exp)], cwd=build, check=True)

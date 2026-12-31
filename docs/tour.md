@@ -4,17 +4,20 @@ English | [简体中文](tour.zh-CN.md)
 
 # A tour in screenshots
 
-Every picture on this page is a capture of the iPhone app from this repository, built from source and run on an iPhone 17 Pro simulator with iOS 27.2. The decrypted firmware files were copied into `NanoQEMU` and `NanoQEMU6` before the first launch. One capture, of the JIT page, comes from a development-signed iPhone 17 Pro and keeps the app in Traditional Chinese; its caption says so.
+Every picture on this page is a capture of the iPhone app from this repository, built from source and run on an iPhone 18 Pro simulator with iOS 27.2. The decrypted firmware files were copied into `NanoQEMU` and `NanoQEMU6` before the first launch. One capture, of the JIT page, comes from a development-signed iPhone 17 Pro and keeps the app in Traditional Chinese; its caption says so.
 
 The simulator always uses JIT. On an iPhone the app normally runs on the TCTI interpreter; the measured difference is in the [README](../README.md#platforms-and-performance).
 
 ## 1. The iPod on the screen
 
 <p>
+  <img src="tour/clio-home.jpg" width="150" alt="ClioPod's Home: the Emulator card with the line Open the replica, and nine app tiles: Music, Videos, Fitness, Podcasts, Photos, Radio, Clock, Voice Memos and Settings">
   <img src="tour/home-replica.jpg" width="150" alt="The app in Replica mode: an iPod nano 7G body showing the recreated nano home screen with Music, Videos, Fitness, Podcasts, Photos and Radio">
   <img src="tour/firmware-home.jpg" width="150" alt="The app in Firmware mode: the same nano 7G body showing the home screen drawn by the original firmware">
   <img src="tour/firmware-language-picker.jpg" width="150" alt="The nano 7G firmware's own language picker, with English (US) selected and a Done button">
 </p>
+
+A new install opens on ClioPod's Home. Tap the **Emulator** card ("Open the replica") to open the nano body. The arrow under the body goes back to ClioPod from Replica; from Firmware it returns to where Firmware was entered.
 
 At the bottom of the screen the app draws an iPod nano 7G. The segmented control under it switches what the screen shows. **Replica** draws the iPhone-side recreation of the nano home screen; **Firmware** shows the picture the original firmware writes to the display. A fresh firmware image starts with the nano's own language picker, as a real iPod does.
 

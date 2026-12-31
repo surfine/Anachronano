@@ -1,7 +1,7 @@
 /*
  * nano7.c -- QEMU machine model for the Apple iPod nano 7G (2012).
  *
- * SoC: Samsung/Apple S5L8747-class, single Cortex-A5 (ARMv7-A).
+ * SoC: Samsung/Apple S5L8740, single Cortex-A5 (ARMv7-A).
  * QEMU 9.1 no longer ships a cortex-a5 TCG CPU model, so cortex-a7
  * (also ARMv7-A) is used as the stand-in; RetailOS runs soft-float
  * and panics on NEON, which the guest simply never executes.
@@ -1785,7 +1785,7 @@ static void nano7_machine_class_init(ObjectClass *oc, void *data)
         NULL
     };
 
-    mc->desc = "Apple iPod nano 7G (S5L8747-class, Cortex-A5)";
+    mc->desc = "Apple iPod nano 7G (S5L8740, Cortex-A5)";
     mc->init = nano7_init;
     mc->reset = nano7_machine_reset;
     mc->default_cpus = 1;

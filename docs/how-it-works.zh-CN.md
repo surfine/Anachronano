@@ -16,9 +16,9 @@ Anachronano 在 QEMU 硬件模型上运行 Apple 原厂 iPod nano 7G（Pixo OS 1
 
 ## 硬件模型
 
-`src/coldboot-machine-20261201/` 包含两个 QEMU ARM 机器模型（GPL-2.0-or-later，基于 [NanoEmu](https://github.com/tenspav/NanoEmu)）：
+`src/coldboot-machine-20261201/` 包含两个 QEMU ARM 机器模型（GPL-2.0-or-later，基于 [NanoEmu](https://github.com/tenspav/NanoEmu)）。nano 7G 用的是 S5L8740；上游 NanoEmu 把它写成 S5L8747，而 S5L8747 其实是 [Lightning Video Adapter](https://mjtsai.com/blog/2019/08/01/lightning-video-adapters/) 的芯片。
 
-| 模块 | nano 7G（`nano7`，S5L8747） | nano 6G（`nano6`，S5L8723） |
+| 模块 | nano 7G（`nano7`，S5L8740） | nano 6G（`nano6`，S5L8723） |
 | --- | --- | --- |
 | 处理器 | ARMv7-A（以 Cortex-A7 代替 Cortex-A5） | ARM1176JZF-S |
 | 显示 | 240×432 LCD | 240×240 LCD，四方向旋转，背光调光 |
@@ -26,7 +26,7 @@ Anachronano 在 QEMU 硬件模型上运行 Apple 原厂 iPod nano 7G（Pixo OS 1
 | 存储 | FMC/PPN NAND + 内存写时复制层 | mmap FMSS NAND（`N6ND0001` / `N6NZ0001`）+ `.idx` 索引 + 稀疏写时复制层 |
 | 加解密与媒体 | AES/GID 表、PKE、I2S 音频、MBX GPU、视频解码 | I2S 音频、ADSP AAC/MP3、MBX 2D/3D GPU |
 
-两个 64 位 iOS App 都把两台机器编入同一个二进制：iOS 15–27 用 NanoOnSE，iOS 27.1 及以上用 Anachronano。每个机型有自己的数据目录：Nano App 用 `Documents/nano/` 和 `Documents/nano6/`，Anachronano App 用 `NanoQEMU/` 和 `NanoQEMU6/`。切换机型会保存当前状态并关闭 App，重新打开后才启动另一个机型。
+两个 64 位 iOS App 都把两台机器编入同一个二进制：iOS 15–27 用 NanoOnSE，iOS 26 及以上用 Anachronano。每个机型有自己的数据目录：Nano App 用 `Documents/nano/` 和 `Documents/nano6/`，Anachronano App 用 `NanoQEMU/` 和 `NanoQEMU6/`。切换机型会保存当前状态并关闭 App，重新打开后才启动另一个机型。
 
 ## 执行后端
 
@@ -34,11 +34,11 @@ Anachronano 在 QEMU 硬件模型上运行 Apple 原厂 iPod nano 7G（Pixo OS 1
 | --- | --- | --- |
 | iPod touch 4（ARMv7） | 用户态原生执行（`tools/native-run/`）+ QEMU 处理特权指令与外设 | 与 RetailOS 同为 32 位 ARMv7；`mbxgpu`、`mediadec`、`videodec` 把图形与音视频解码交给 iOS 5 框架 |
 | iPhone SE（iOS 15–27，arm64） | QEMU TCG JIT 或 TCTI 解释器（启动时选择） | iOS 15 及以后不再支持 32 位代码；系统允许可执行内存时用 JIT（TrollStore／越狱），否则用 TCTI |
-| iOS 27.1 及以上的 iPhone（arm64，在 iPhone 18 Pro 上测量） | 默认 TCTI 线程解释器；开发签名版本可通过 StikDebug 使用 JIT | 无需越狱和 JIT 权限 |
+| iOS 26 及以上的 iPhone（arm64，在 iPhone 18 Pro 上测量） | 默认 TCTI 线程解释器；开发签名版本可通过 StikDebug 使用 JIT | 无需越狱和 JIT 权限 |
 
 ## iOS Subsystem for Pixo OS
 
-在 iOS 15 及以上，NanoOnSE 和 iOS 27 App 通过共享内存（`link.shm` / `link6.shm`、`audio.shm`）和 iOS 官方框架（`MediaPlayer`、`PhotosUI`、`Contacts`、`EventKit`、`CoreMotion`、`UserNotifications`、`AVFoundation`）把 Pixo OS 接入宿主系统：
+在 iOS 15 及以上，NanoOnSE 和 Anachronano App 通过共享内存（`link.shm` / `link6.shm`、`audio.shm`）和 iOS 官方框架（`MediaPlayer`、`PhotosUI`、`Contacts`、`EventKit`、`CoreMotion`、`UserNotifications`、`AVFoundation`）把 Pixo OS 接入宿主系统：
 
 | 联动项 | nano 7G（Pixo OS 1.1.2） | nano 6G（Pixo OS 1.2） |
 | --- | --- | --- |

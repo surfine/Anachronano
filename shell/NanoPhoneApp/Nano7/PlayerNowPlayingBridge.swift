@@ -270,17 +270,35 @@ final class PlayerNowPlayingBridge {
     #if os(iOS)
     private func observeSession() {
         let nc = NotificationCenter.default
-        // iOS 27: an interruption is a system deactivation, then a resumption recommendation.
-        observers.append(nc.addObserver(forName: AVAudioSession.didBecomeInactiveNotification, object: nil, queue: .main) { [weak self] n in
-            let context = n.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
-            let source: PlaybackInterruptionPolicy.Deactivation = context?.source == .app ? .app : .system
-            MainActor.assumeIsolated { self?.interruptionBegan(by: source) }
-        })
-        observers.append(nc.addObserver(forName: AVAudioSession.resumptionRecommendationNotification, object: nil, queue: .main) { [weak self] n in
-            let context = n.userInfo?[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext
-            let resume = context?.recommendation == .shouldResume
-            MainActor.assumeIsolated { self?.interruptionEnded(shouldResume: resume) }
-        })
+        if #available(iOS 27.0, *) {
+            // iOS 27: an interruption is a system deactivation, then a resumption recommendation.
+            observers.append(nc.addObserver(forName: AVAudioSession.didBecomeInactiveNotification, object: nil, queue: .main) { [weak self] n in
+                let context = n.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
+                let source: PlaybackInterruptionPolicy.Deactivation = context?.source == .app ? .app : .system
+                MainActor.assumeIsolated { self?.interruptionBegan(by: source) }
+            })
+            observers.append(nc.addObserver(forName: AVAudioSession.resumptionRecommendationNotification, object: nil, queue: .main) { [weak self] n in
+                let context = n.userInfo?[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext
+                let resume = context?.recommendation == .shouldResume
+                MainActor.assumeIsolated { self?.interruptionEnded(shouldResume: resume) }
+            })
+        } else {
+            // iOS 26: a call or another app's audio interrupts, then the system may
+            // recommend resuming.
+            observers.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+                let raw = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) ?? 0
+                let type = AVAudioSession.InterruptionType(rawValue: raw)
+                let optionsRaw = (n.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt) ?? 0
+                let shouldResume = AVAudioSession.InterruptionOptions(rawValue: optionsRaw).contains(.shouldResume)
+                MainActor.assumeIsolated {
+                    switch type {
+                    case .began: self?.interruptionBegan(by: .system)
+                    case .ended: self?.interruptionEnded(shouldResume: shouldResume)
+                    default: break
+                    }
+                }
+            })
+        }
         observers.append(nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] n in
             let raw = (n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt) ?? 0
             let reason: AudioRouteChangeReason = switch AVAudioSession.RouteChangeReason(rawValue: raw) {

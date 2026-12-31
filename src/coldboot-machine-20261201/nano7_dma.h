@@ -1,6 +1,6 @@
 /*
  * nano7_dma.h -- the two 8-channel DMA engines of the iPod nano 7G
- * (S5L8747). See nano7_dma.c.
+ * (S5L8740). See nano7_dma.c.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */

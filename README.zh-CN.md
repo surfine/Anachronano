@@ -50,7 +50,7 @@ macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.
 
 存档放在 `~/Library/Application Support/Anachronano/`。
 
-### iPhone（iOS 27.1 及以上）
+### iPhone（iOS 26 及以上）
 
 TrollStore 装 `Anachronano-iOS27.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 装 `Anachronano-iOS27.ipa`。先打开一次 App 并选好要用的机型，它会在 文件 › 我的 iPhone › Anachronano 里建好 `NanoQEMU`（nano 7G）或 `NanoQEMU6`（nano 6G）。再把固件复制进对应目录：
 
@@ -95,7 +95,7 @@ shasum -a 256 -c SHA256SUMS
    ./anachronano build macos
    ./anachronano run --model nano6    # 或 --model nano7
    ```
-4. 构建 iPhone 安装包：iOS 27.1 及以上用 `./anachronano build ios-27`，iOS 15 至 27 用 `./anachronano build ios-se`。按“安装发布版”里的方式安装，再把 `setup` 生成的目录放进 App 的文件目录。
+4. 构建 iPhone 安装包：iOS 26 及以上用 `./anachronano build ios-27`，iOS 15 至 27 用 `./anachronano build ios-se`。按“安装发布版”里的方式安装，再把 `setup` 生成的目录放进 App 的文件目录。
 
 详细的 DFU 按键图解、常见问题和每个目标对应的目录见[准备固件与 DFU 指南](docs/what-you-need.zh-CN.md)。
 
@@ -105,17 +105,17 @@ shasum -a 256 -c SHA256SUMS
 | --- | --- | --- | --- |
 | macOS（发布版仅 Apple Silicon；Intel 从源码构建） | `Anachronano-macOS.zip`、`build/macos/Anachronano.app` 或 `./anachronano run` | nano 6G、nano 7G | 打包后的 App 能让两款机型启动到主屏 |
 | iPhone SE 第一代（iOS 15.8.8） | `NanoOnSE.tipa`、`.ipa` 或 `.deb` | nano 7G、nano 6G | 用 JIT 时从存档启动到主屏约 0.4 秒 |
-| iOS 27.1 及以上的 iPhone（在 iPhone 18 Pro、iOS 27.3 上测量） | `Anachronano-iOS27.tipa` 或 `.ipa` | nano 7G、nano 6G | 空闲占用单核 21–25%；启动 6.4–7.0 秒；翻页与列表 52–60 fps；音乐 38–42 fps；设置首次打开会短暂停顿 |
+| iOS 26 及以上的 iPhone（在 iPhone 18 Pro、iOS 27.3 上测量） | `Anachronano-iOS27.tipa` 或 `.ipa` | nano 7G、nano 6G | 空闲占用单核 21–25%；启动 6.4–7.0 秒；翻页与列表 52–60 fps；音乐 38–42 fps；设置首次打开会短暂停顿 |
 | iPod touch 4（iOS 5.1） | 从源码构建；越狱 + SSH | nano 7G、nano 6G | 翻页、列表和音乐 40–60 fps；原厂 App 刚打开的一瞬间会短暂掉帧 |
 
-在真机 iPhone 上，iOS 27 App 默认走 TCTI 线程解释执行。开发签名安装的版本可以通过 StikDebug 改用 JIT：启动缩短到 3.8–3.9 秒，空闲降到单核 18–19%，设置界面 0.6 秒打开；代价是 Clock 约 45 fps，退出音乐 App 回到主屏会停顿约 2.8 秒。iOS 27 模拟器直接使用 JIT，启动 4.5 秒，空闲 7–8% CPU。
+在真机 iPhone 上，Anachronano App 默认走 TCTI 线程解释执行。开发签名安装的版本可以通过 StikDebug 改用 JIT：启动缩短到 3.8–3.9 秒，空闲降到单核 18–19%，设置界面 0.6 秒打开；代价是 Clock 约 45 fps，退出音乐 App 回到主屏会停顿约 2.8 秒。iOS 27 模拟器直接使用 JIT，启动 4.5 秒，空闲 7–8% CPU。
 
 ## 主要功能
 
 - 共用 iOS 数据：Pixo OS 读取 iOS 中的音乐、播放列表、视频、照片、语音备忘录、Nike + iPod 体能训练、通讯录、日历、提醒事项、备忘录、时钟和部分设置；开启写回后双向同步。
-- 在 App 里管理虚拟 iPod 的文件。Anachronano（iOS 27.1 及以上）：更多 › 文件，nano 7G 的 App 在更多 › App 里管理。Nano（iPhone SE 和 iPod touch 4）：控制 › 檔案，可以切换 `.nanoapp` 和 `.autoboot`。
+- 在 App 里管理虚拟 iPod 的文件。Anachronano（iOS 26 及以上）：更多 › 文件，nano 7G 的 App 在更多 › App 里管理。Nano（iPhone SE 和 iPod touch 4）：控制 › 檔案，可以切换 `.nanoapp` 和 `.autoboot`。
 - 同步负责音乐、照片、视频、通讯录、日历、提醒事项、备忘录、录音和计时。
-- 安装社区扩展包：[NanoApps](https://github.com/nfzerox/NanoApps)、[napps.store](https://napps.store/#featured)、[Themer](https://github.com/ZanuZoss/Themer)、[iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano)、[watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano) 和 [OSoniPodNano](https://github.com/Shimku/OSoniPodNano)。侧载的 iOS 27 App 从文件页安装项目，并在更多 › App 里打开 napps.store；App Store 版只能从文件页安装项目。Nano App 提供内置槽位，并读取自定义 `plugins/*.json`。详见[插件与文件管理](docs/ecosystem.zh-CN.md)。
+- 安装社区扩展包：[NanoApps](https://github.com/nfzerox/NanoApps)、[napps.store](https://napps.store/#featured)、[Themer](https://github.com/ZanuZoss/Themer)、[iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano)、[watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano) 和 [OSoniPodNano](https://github.com/Shimku/OSoniPodNano)。侧载的 Anachronano App 从文件页安装项目，并在更多 › App 里打开 napps.store；App Store 版只能从文件页安装项目。Nano App 提供内置槽位，并读取自定义 `plugins/*.json`。详见[插件与文件管理](docs/ecosystem.zh-CN.md)。
 
 ## 已知限制
 
@@ -138,6 +138,7 @@ shasum -a 256 -c SHA256SUMS
 | [截图走查](docs/tour.zh-CN.md) | iPhone App 的每个主要页面与操作步骤，配实拍截图 |
 | [准备固件与 DFU 指南](docs/what-you-need.zh-CN.md) | 如何进入和退出 DFU 模式、交互式向导与固件文件放置位置 |
 | [构建指南](docs/build.zh-CN.md) | macOS、iPhone SE、iOS 27 和 iPod touch 4 编译步骤 |
+| [排查故障](docs/troubleshooting.zh-CN.md) | 模拟器日志在哪里、每一行什么意思，以及缺文件、黑屏或 JIT 打不开时怎么做 |
 | [插件与文件管理](docs/ecosystem.zh-CN.md) | 管理虚拟 iPod 文件与编写自定义插件描述 |
 | [工作原理](docs/how-it-works.zh-CN.md) | 架构、QEMU 机器模型与 iOS 子系统 |
 | [许可](licenses/README.zh-CN.md) | MIT、GPL-2.0-or-later 与第三方声明 |

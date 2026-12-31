@@ -1,6 +1,6 @@
 /*
  * nano7_i2s.c -- I2S controller 0 (0x3ca00000, audio out) of the iPod nano
- * 7G (S5L8747) with a PCM sink on the host.
+ * 7G (S5L8740) with a PCM sink on the host.
  *
  * RE (Session 27, snap6; docs/research/audio-path.md):
  *   +0x00 ctrl     enable writes 1; shutdown 0x080bdf38 writes 0 and spins

@@ -56,11 +56,7 @@ final class BodyFirmware {
            !NanoQEMUEngine.hasFiles(for: "nano7"), NanoQEMUEngine.hasFiles(for: "osos") { last = .nano6 }
         self.last = last
         screenOnly = d.bool(forKey: "body.screenOnly")
-        #if PUBLIC_EDITION
-        origin = d.string(forKey: Self.originKey).flatMap(AppFace.init(rawValue:)) ?? .nano
-        #else
         origin = d.string(forKey: Self.originKey).flatMap(AppFace.init(rawValue:)) ?? .clio
-        #endif
         if d.bool(forKey: NanoQEMUEngine.reopenKey) {
             d.removeObject(forKey: NanoQEMUEngine.reopenKey)
             let face: AppFace = engine.isSix ? .nano6 : .nano
@@ -155,32 +151,29 @@ final class BodyFirmware {
         store(false, for: face)
     }
 
+    /// Opens a body's replica from ClioPod's Home. Back returns to ClioPod.
+    func openFromClio(_ face: AppFace) {
+        guard face != .clio else { return }
+        origin = .clio
+        guard faces.change(to: face, landing: .home) else { return }
+        store(false, for: face)
+        reconcile()
+    }
+
     /// From the firmware, back to where it was entered; from a replica, to ClioPod
     /// on the same page.
     func back() {
         let face = faces.face
         guard isOn(face) else {
-            #if PUBLIC_EDITION
-            return
-            #else
             faces.change(to: .clio, landing: .samePage)
             return
-            #endif
         }
         let to = origin
-        #if PUBLIC_EDITION
-        origin = face
-        if to != face { guard faces.change(to: to, landing: .keep) else { origin = to; return } }
-        store(false, for: to)
-        reconcile()
-        return
-        #else
         origin = .clio
         if to == .clio {
             faces.change(to: .clio, landing: .keep)
             return
         }
-        #endif
         // The replica that was left is as it was.
         if to != face { guard faces.change(to: to, landing: .keep) else { origin = to; return } }
         store(false, for: to)

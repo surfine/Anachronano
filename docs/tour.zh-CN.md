@@ -4,17 +4,20 @@
 
 # 截图走查
 
-本页的每一张图都是这个仓库的 iPhone App 的实拍画面：从源码构建，运行在 iOS 27.2 的 iPhone 17 Pro 模拟器上。首次启动前，解密后的固件文件已复制进 `NanoQEMU` 和 `NanoQEMU6`。只有 JIT 页面那一张来自一台开发签名的 iPhone 17 Pro，App 界面保持繁体中文，图注里已说明。
+本页的每一张图都是这个仓库的 iPhone App 的实拍画面：从源码构建，运行在 iOS 27.2 的 iPhone 18 Pro 模拟器上。首次启动前，解密后的固件文件已复制进 `NanoQEMU` 和 `NanoQEMU6`。只有 JIT 页面那一张来自一台开发签名的 iPhone 17 Pro，App 界面保持繁体中文，图注里已说明。
 
 模拟器始终使用 JIT。在真机 iPhone 上，App 默认走 TCTI 解释器；两者的实测差异见 [README](../README.zh-CN.md#支持的平台与性能)。
 
 ## 1. 屏幕上的 iPod
 
 <p>
+  <img src="tour/clio-home.jpg" width="150" alt="ClioPod 首页：模拟器卡片（副标题“打开 Replica”），以及九个 App 磁贴：音乐、视频、健身、播客、照片、广播、时钟、语音备忘录和设置">
   <img src="tour/home-replica.jpg" width="150" alt="复刻模式下的 App：iPod nano 7G 机身显示由 App 复刻的 nano 主屏，有音乐、视频、健身、播客、照片和收音机">
   <img src="tour/firmware-home.jpg" width="150" alt="真固件模式下的 App：同样的 nano 7G 机身显示原厂固件画出的主屏">
   <img src="tour/firmware-language-picker.jpg" width="150" alt="nano 7G 固件自带的选择语言界面，已选中 English (US)，右上角是 Done 按钮">
 </p>
+
+新安装会先打开 ClioPod 首页。点**模拟器**卡片（“打开 Replica”）进入 nano 机身。机身下方的箭头：在复刻里按就回到 ClioPod；在真固件里按，回到进入真固件之前的地方。
 
 App 在屏幕下方画出一台 iPod nano 7G。底部中间的切换控件决定屏幕显示什么：**复刻**显示 App 在 iPhone 上重新绘制的 nano 主屏；**真固件**显示原厂固件写入显示屏的画面。全新的固件映像第一次启动时会出现 nano 自己的语言选择界面，和真机一样。
 

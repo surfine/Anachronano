@@ -16,7 +16,7 @@ else
 fi
 W=$TMPDIR/selfq/$PLAT
 P=$W/prefix
-MIN=27.0
+MIN=26.0
 case $PLAT in
   sim) SDKN=iphonesimulator; TRIPLE=arm64-apple-ios$MIN-simulator; SUB=ios-simulator ;;
   dev) SDKN=iphoneos;        TRIPLE=arm64-apple-ios$MIN;           SUB=ios ;;

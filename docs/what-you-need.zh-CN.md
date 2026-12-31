@@ -66,7 +66,7 @@ DFU（设备固件更新）是每台 iPod 内置的底层模式。进入 DFU 后
 | --- | --- |
 | macOS App（Releases 下载的或 `./anachronano build macos` 生成的 `Anachronano.app`） | `~/Library/Application Support/Anachronano/firmware/`：把 nano 7G 和 nano 6G 的文件都放进这一个目录，可以是 `NanoQEMU/` 和 `NanoQEMU6/`，也可以直接放文件。然后打开 App 选择机型。存档保存在 `~/Library/Application Support/Anachronano/state7` 和 `state`。 |
 | 在源码目录里运行 `./anachronano run` | 不用复制，它直接读取 `build/firmware/nano7/out/` 和 `build/firmware/nano6/out/`。 |
-| iOS 27.1 及以上的 iPhone，Anachronano App | nano 7G：文件 › 我的 iPhone › Anachronano › `NanoQEMU`；nano 6G：文件 › 我的 iPhone › Anachronano › `NanoQEMU6`。 |
+| iOS 26 及以上的 iPhone，Anachronano App | nano 7G：文件 › 我的 iPhone › Anachronano › `NanoQEMU`；nano 6G：文件 › 我的 iPhone › Anachronano › `NanoQEMU6`。 |
 | iPhone SE，Nano App | nano 7G：文件 › 我的 iPhone › Nano › `nano`；nano 6G：文件 › 我的 iPhone › Nano › `nano6`。 |
 | iPod touch 4（从源码构建） | nano 7G：App 数据目录里的 `Documents/nano`；nano 6G：`Documents/nano6`（缺文件时 App 会提示缺哪几个）。见[构建指南](build.zh-CN.md)。 |
 

@@ -101,7 +101,7 @@ pre=_nano_; LIB=libnanoqemu.a
 print -l ${pre}qemu_main ${pre}ios_set_frame_cb ${pre}ios_set_surface_cb ${pre}ios_touch ${pre}ios_button \
   ${pre}ios_quit ${pre}ios_set_paused ${pre}ios_save_state ${pre}ios_save_and_pause ${pre}jit_rx_alloc > nano.exp
 [[ $VAR == tci ]] || print -l ${pre}ios_control ${pre}ios_multitouch >> nano.exp
-xcrun ld -r -arch arm64 -platform_version $PLATV 27.0 27.0 -o nanoqemu.o ${objs[@]} -exported_symbols_list nano.exp
+xcrun ld -r -arch arm64 -platform_version $PLATV 26.0 27.0 -o nanoqemu.o ${objs[@]} -exported_symbols_list nano.exp
 rm -f $LIB; xcrun ar rcs $LIB nanoqemu.o
 ls -la $LIB
 

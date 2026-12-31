@@ -1,6 +1,6 @@
 /*
  * nano7_disp.c -- 0x39000000 display pipe (2D blitter) for the iPod
- * nano 7G (S5L8747). Frame done on VIC IRQ 37.
+ * nano 7G (S5L8740). Frame done on VIC IRQ 37.
  *
  * It is a memory-to-memory 2D blitter, not a scan-out (Session 18 RE, ring
  * interpreter 0x081baae0, record builders 0x081bb534/3dc/8e8/83c/a3c):

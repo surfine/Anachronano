@@ -1,5 +1,5 @@
 /*
- * S5L8747 MBX Lite: register/command completion draft, not a renderer.
+ * S5L8740 MBX Lite: register/command completion draft, not a renderer.
  * Reference: docs/research/gpu-mbx.md (gpu-mbx-spec.md was unavailable).
  * Register-pair jobs are applied by firmware; the last pair, +0x680 = 1,
  * starts the render.
@@ -1090,7 +1090,7 @@ static void mbx_class_init(ObjectClass *klass, void *data)
 
     dc->reset = mbx_reset;
     dc->vmsd = &vmstate_mbx;
-    dc->desc = "S5L8747 MBX Lite completion stub";
+    dc->desc = "S5L8740 MBX Lite completion stub";
 }
 
 static const TypeInfo mbx_type = {

@@ -22,6 +22,13 @@ window.STORE = {
       }
     },
     {
+      "id": "cliopod-home",
+      "src": "00-cliopod-home",
+      "title": {
+        "en": "Its apps live on iPhone too."
+      }
+    },
+    {
       "id": "firmware-home-6G",
       "src": "05-firmware-home-6G",
       "title": {

@@ -1,6 +1,6 @@
 /*
  * nano7_dma.c -- the two 8-channel DMA engines of the iPod nano 7G
- * (S5L8747): engine 1 at 0x38200000 (VIC IRQ 16), engine 2 at 0x38700000
+ * (S5L8740): engine 1 at 0x38200000 (VIC IRQ 16), engine 2 at 0x38700000
  * (IRQ 17).
  *
  * RE (Session 27, snap6; docs/research/audio-path.md): start routine

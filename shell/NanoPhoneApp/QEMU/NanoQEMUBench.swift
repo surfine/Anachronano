@@ -393,7 +393,12 @@ enum NanoDrive {
                     case "get":
                         do { say("get \(try NanoApps.shared.importApp(from: dir.appending(path: a)).title)") }
                         catch { say("get failed \(error)") }
-                    case "js": say("js \(await NanoStore.debug?.run(String(line.dropFirst(3))) ?? "none")")
+                    case "js":
+                        #if !APP_STORE_BUILD
+                        say("js \(await NanoStore.debug?.run(String(line.dropFirst(3))) ?? "none")")
+                        #else
+                        say("js none")
+                        #endif
                     case "apply": e.saveAndSwitchModel(to: e.bootMode)
                     default: say("unknown \(cmd)")
                     }

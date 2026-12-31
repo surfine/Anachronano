@@ -1,5 +1,5 @@
 /*
- * nano7_aes.c -- AES engine at 0x38c00000 for the iPod nano 7G (S5L8747).
+ * nano7_aes.c -- AES engine at 0x38c00000 for the iPod nano 7G (S5L8740).
  *
  * Register use, as RetailOS drives it (Session 32 RE, driver 0x0841140c
  * aes(enc, keytype, key, src, dst, len, iv)):

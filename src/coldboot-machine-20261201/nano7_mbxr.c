@@ -1,6 +1,6 @@
 /*
  * nano7_mbxr.c -- software renderer for the PowerVR MBX Lite model of the
- * iPod nano 7G (S5L8747), Session 32.
+ * iPod nano 7G (S5L8740), Session 32.
  *
  * Stream (RE of the OS GL ES driver + captures of probe/gltest, see
  * docs/research/mbx-gltest-frame.txt). The driver writes the TA FIFO

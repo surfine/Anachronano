@@ -67,9 +67,7 @@ private struct FaceHost: View {
                     .dynamicTypeSize(.large)
             case .clio:
                 #if PUBLIC_EDITION
-                Nano7Shell(router: router, playback: runtime.playback, accounts: runtime.accounts,
-                           sync: runtime.watchSync, imported: runtime.imported, clock: .shared, fitness: .shared)
-                    .dynamicTypeSize(.large)
+                PublicClioFace()
                 #else
                 ClioFace()
                 #endif

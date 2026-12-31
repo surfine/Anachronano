@@ -1,6 +1,6 @@
 /*
  * nano7_gpio.c -- GPIO interrupt groups and modeled GPIO input levels for
- * the iPod nano 7G (S5L8747).
+ * the iPod nano 7G (S5L8740).
  *
  * Interrupt groups live inside the 0x39700000 block (whose low registers
  * are the power-gate controller, kept by the regfile underneath); RE'd from

@@ -1,6 +1,6 @@
 /*
  * nano7_adsp.c -- the media decode co-processor at 0x38500000 (VIC IRQ 18)
- * of the iPod nano 7G (S5L8747). The MeCCADecode thread hands it compressed
+ * of the iPod nano 7G (S5L8740). The MeCCADecode thread hands it compressed
  * frames through an IRAM mailbox and reads PCM back.
  *
  * RE (Session 27, snap6):

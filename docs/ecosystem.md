@@ -6,14 +6,14 @@ English | [简体中文](ecosystem.zh-CN.md)
 
 Both iOS apps manage the files on the emulated iPod without a computer. They work in different ways:
 
-- **Anachronano (iOS 27.1 and later)** puts Files under More (⋯) › Files. On nano 7G, Apps is also in the More menu. The app has no plugin slot list; use Import Project and Go to Folder instead.
+- **Anachronano (iOS 26 and later)** puts Files under More (⋯) › Files. On nano 7G, Apps is also in the More menu. The app has no plugin slot list; use Import Project and Go to Folder instead.
 - **Nano (iPhone SE and iPod touch 4)** opens Files from 控制 (Controls) › 檔案 (Files). This app lists the built-in plugin slots and reads `plugins/*.json` descriptors. Its interface is in Traditional Chinese.
 
 Sync is separate from Files in both apps.
 
 The Anachronano **Files** and **Apps** pages are pictured in [A tour in screenshots](tour.md) (steps 3 and 4).
 
-## Anachronano (iOS 27)
+## Anachronano (iOS 26 and later)
 
 ### Files
 

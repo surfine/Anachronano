@@ -66,7 +66,7 @@ When setup finishes, unplug your iPod (or leave it plugged in) and hold the same
 | --- | --- |
 | macOS app (`Anachronano.app`, from Releases or `./anachronano build macos`) | `~/Library/Application Support/Anachronano/firmware/` — put the nano 7G files and the nano 6G files in this one folder, as `NanoQEMU/` and `NanoQEMU6/` or as loose files. Then open the app and pick the model. Saved states are kept in `~/Library/Application Support/Anachronano/state7` and `state`. |
 | `./anachronano run` from the source checkout | Nothing to copy: it reads `build/firmware/nano7/out/` and `build/firmware/nano6/out/` directly. |
-| iPhone on iOS 27.1+, Anachronano app | nano 7G: Files › On My iPhone › Anachronano › `NanoQEMU`; nano 6G: Files › On My iPhone › Anachronano › `NanoQEMU6`. |
+| iPhone on iOS 26+, Anachronano app | nano 7G: Files › On My iPhone › Anachronano › `NanoQEMU`; nano 6G: Files › On My iPhone › Anachronano › `NanoQEMU6`. |
 | iPhone SE, Nano app | nano 7G: Files › On My iPhone › Nano › `nano`; nano 6G: Files › On My iPhone › Nano › `nano6`. |
 | iPod touch 4 (built from source) | nano 7G: `Documents/nano`, nano 6G: `Documents/nano6` in the app's data folder (the app names the missing files if they are not there). See [Build](build.md). |
 

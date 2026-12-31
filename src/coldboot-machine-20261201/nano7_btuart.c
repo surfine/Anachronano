@@ -1,6 +1,6 @@
 /*
  * nano7_btuart.c -- UART port 1 (0x3db00000, VIC IRQ 25) of the iPod nano
- * 7G (S5L8747) with the Bluetooth controller behind it: a Broadcom
+ * 7G (S5L8740) with the Bluetooth controller behind it: a Broadcom
  * BCM2076B1 (BT + FM) speaking HCI H4.
  *
  * Register use, as RetailOS drives it (Session 32 RE, snap6; port table

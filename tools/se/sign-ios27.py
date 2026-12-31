@@ -22,7 +22,7 @@ else:
 (app/'embedded.mobileprovision').write_bytes(data)
 info = app/'Info.plist'
 d = plistlib.loads(info.read_bytes())
-d.update(CFBundleIdentifier=bundle,CFBundleDisplayName='Nano Lab',MinimumOSVersion='27.0',
+d.update(CFBundleIdentifier=bundle,CFBundleDisplayName='Nano Lab',MinimumOSVersion='26.0',
          CFBundleSupportedPlatforms=['iPhoneOS'],UIApplicationSceneManifest={
              'UIApplicationSupportsMultipleScenes':False,
              'UISceneConfigurations':{'UIWindowSceneSessionRoleApplication':[

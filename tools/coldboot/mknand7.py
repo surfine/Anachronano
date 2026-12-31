@@ -27,7 +27,7 @@ from nandgen import Store, special_page
 from nandgen3 import NV, BLOCKS, SIG_BLOCK, CTX, SCFG_V, addr, meta
 from nandgen4 import disk_from_mse, put_lbas
 
-# S5L8747 64 KiB boot ROM patch: NOP the boot-state wait loop branch at +0x3d4c
+# S5L8740 64 KiB boot ROM patch: NOP the boot-state wait loop branch at +0x3d4c
 VROM_PATCH_OFF = 0x3D4C
 VROM_ORIG_INSN = 0x1A000014  # bne +0x58
 VROM_NOP_INSN  = 0xE1A00000  # mov r0, r0 (ARM NOP)

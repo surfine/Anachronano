@@ -144,11 +144,7 @@ struct BodyFirmwareBar: View {
         let engine = NanoQEMUEngine.shared
         let on = firmware.isOn(face)
         HStack(spacing: 12) {
-            #if PUBLIC_EDITION
-            let back = ft("Back")
-            #else
             let back = on && firmware.origin != .clio ? ft("Back") : ft("Back to ClioPod")
-            #endif
             Button { firmware.back() } label: { symbol("chevron.backward") }
                 .accessibilityLabel(Text(back))
                 .accessibilityShowsLargeContentViewer { Label(back, systemImage: "chevron.backward") }

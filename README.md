@@ -50,7 +50,7 @@ Install the package for your device and put the firmware where it reads it. The 
 
 Saved states stay in `~/Library/Application Support/Anachronano/`.
 
-### iPhone (iOS 27.1 or later)
+### iPhone (iOS 26 or later)
 
 Install `Anachronano-iOS27.tipa` with TrollStore, or `Anachronano-iOS27.ipa` with LiveContainer, SideStore, AltStore, or Sideloadly. Open the app once and pick the model you built firmware for: it creates `NanoQEMU` (nano 7G) or `NanoQEMU6` (nano 6G) in Files › On My iPhone › Anachronano. Then copy the firmware into that folder:
 
@@ -95,7 +95,7 @@ To use a ready-made app instead, see [Install a release](#install-a-release). To
    ./anachronano build macos
    ./anachronano run --model nano6    # or --model nano7
    ```
-4. Build iPhone packages: `./anachronano build ios-27` for iOS 27.1 and later, `./anachronano build ios-se` for iOS 15 to 27. Install them as described under Install a release, and copy the folder created by `setup` into the app's Files folder.
+4. Build iPhone packages: `./anachronano build ios-27` for iOS 26 and later, `./anachronano build ios-se` for iOS 15 to 27. Install them as described under Install a release, and copy the folder created by `setup` into the app's Files folder.
 
 Full DFU button steps, troubleshooting, and the folder for each target are in [What you need](docs/what-you-need.md).
 
@@ -105,17 +105,17 @@ Full DFU button steps, troubleshooting, and the folder for each target are in [W
 | --- | --- | --- | --- |
 | macOS (Apple Silicon for the release app; Intel from source) | `Anachronano-macOS.zip`, `build/macos/Anachronano.app`, or `./anachronano run` | nano 6G, nano 7G | Both models boot to the home screen in the packaged app |
 | iPhone SE 1st gen (iOS 15.8.8) | `NanoOnSE.tipa`, `.ipa`, or `.deb` | nano 7G, nano 6G | Boots from a saved state to the home screen in about 0.4 s with JIT |
-| iPhone on iOS 27.1 and later (measured on iPhone 18 Pro, iOS 27.3) | `Anachronano-iOS27.tipa` or `.ipa` | nano 7G, nano 6G | Idle 21–25% of one core; boot 6.4–7.0 s; pages and lists 52–60 fps; music 38–42 fps; Settings opens with a brief pause |
+| iPhone on iOS 26 and later (measured on iPhone 18 Pro, iOS 27.3) | `Anachronano-iOS27.tipa` or `.ipa` | nano 7G, nano 6G | Idle 21–25% of one core; boot 6.4–7.0 s; pages and lists 52–60 fps; music 38–42 fps; Settings opens with a brief pause |
 | iPod touch 4 (iOS 5.1) | Build from source; jailbreak + SSH | nano 7G, nano 6G | 40–60 fps on pages, lists and music; the first moment of a stock app dips briefly |
 
-On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development-signed build can switch to JIT through StikDebug instead: boot drops to 3.8–3.9 s, idle to 18–19% of one core, and Settings opens in 0.6 s, while the Clock animates at 45 fps and leaving Music pauses for about 2.8 s. The iOS 27 Simulator uses JIT directly and starts in 4.5 s at 7–8% idle CPU.
+On an iPhone the app runs on the TCTI threaded interpreter. A development-signed build can switch to JIT through StikDebug instead: boot drops to 3.8–3.9 s, idle to 18–19% of one core, and Settings opens in 0.6 s, while the Clock animates at 45 fps and leaving Music pauses for about 2.8 s. The iOS 27 Simulator uses JIT directly and starts in 4.5 s at 7–8% idle CPU.
 
 ## Features
 
 - Share iOS data with Pixo OS: music, playlists, videos, photos, voice memos, Nike + iPod workouts, contacts, calendar, reminders, notes, clock, and selected settings. Optional write-back syncs changes made inside Pixo OS back to iOS.
-- Manage the virtual iPod's files without a computer. Anachronano (iOS 27.1 and later): More › Files, plus More › Apps for nano 7G apps. Nano (iPhone SE and iPod touch 4): 控制 › 檔案, with `.nanoapp` and `.autoboot` switches.
+- Manage the virtual iPod's files without a computer. Anachronano (iOS 26 and later): More › Files, plus More › Apps for nano 7G apps. Nano (iPhone SE and iPod touch 4): 控制 › 檔案, with `.nanoapp` and `.autoboot` switches.
 - Sync stays the place for music, photos, videos, contacts, calendars, reminders, notes, recordings, and the timer.
-- Install community packages: [NanoApps](https://github.com/nfzerox/NanoApps), [napps.store](https://napps.store/#featured), [Themer](https://github.com/ZanuZoss/Themer), [iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano), [watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano), and [OSoniPodNano](https://github.com/Shimku/OSoniPodNano). The sideloaded iOS 27 app installs projects from Files and opens napps.store from More › Apps; the App Store edition installs projects from Files only. The Nano app lists built-in slots and reads custom `plugins/*.json` files. See [Ecosystem](docs/ecosystem.md).
+- Install community packages: [NanoApps](https://github.com/nfzerox/NanoApps), [napps.store](https://napps.store/#featured), [Themer](https://github.com/ZanuZoss/Themer), [iOSOniPodNano](https://github.com/nfzerox/iOSOniPodNano), [watchOS-but-on-iPod-nano](https://github.com/surfine/watchOS-but-on-iPod-nano), and [OSoniPodNano](https://github.com/Shimku/OSoniPodNano). The sideloaded app installs projects from Files and opens napps.store from More › Apps; the App Store edition installs projects from Files only. The Nano app lists built-in slots and reads custom `plugins/*.json` files. See [Ecosystem](docs/ecosystem.md).
 
 ## Known limitations
 
@@ -138,6 +138,7 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 | [A tour in screenshots](docs/tour.md) | The iPhone app screen by screen, with real captures |
 | [What you need & DFU guide](docs/what-you-need.md) | How to enter DFU mode, guided setup, and where firmware files go |
 | [Build](docs/build.md) | Building for macOS, iPhone SE, iOS 27, and iPod touch 4 |
+| [Find a fault](docs/troubleshooting.md) | Where the emulator log is, what its lines mean, and what to do when files are missing, the screen stays dark, or JIT does not turn on |
 | [Ecosystem](docs/ecosystem.md) | Managing virtual iPod files and adding community plugins |
 | [How it works](docs/how-it-works.md) | Architecture, QEMU machines, and iOS integration |
 | [Licenses](licenses/README.md) | MIT, GPL-2.0-or-later, and third-party notices |

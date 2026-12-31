@@ -21,8 +21,8 @@ fi
 W=$(mktemp -d "${TMPDIR:-/tmp}/nanolib.XXXXXX")
 trap 'rm -rf "${W:?}"' EXIT
 case $PLAT in
-  sim) SDK=iphonesimulator; TRIPLE=arm64-apple-ios27.0-simulator; PLATV=ios-simulator ;;
-  dev) SDK=iphoneos;        TRIPLE=arm64-apple-ios27.0;           PLATV=ios ;;
+  sim) SDK=iphonesimulator; TRIPLE=arm64-apple-ios26.0-simulator; PLATV=ios-simulator ;;
+  dev) SDK=iphoneos;        TRIPLE=arm64-apple-ios26.0;           PLATV=ios ;;
   mac) SDK=macosx;          TRIPLE=arm64-apple-macos15.0 ;;
   *) echo "sim, dev or mac" >&2; exit 2 ;;
 esac
@@ -53,7 +53,7 @@ fi
 print -l _nanolib_nano6_export _nanolib_nano6_volume _nanolib_sign_cbk _nanolib_nand_check _nanolib_nand_guid _nanolib_nand_build \
   _nanolib_nand_extract _nanolib_nand_build_replace _nanolib_nand_estimate \
   _nanolib_make_library > $W/nanolib.exp
-xcrun ld -r -arch arm64 -platform_version $PLATV 27.0 27.0 -o $W/nanolib.o ${objs[@]} \
+xcrun ld -r -arch arm64 -platform_version $PLATV 26.0 27.0 -o $W/nanolib.o ${objs[@]} \
   -exported_symbols_list $W/nanolib.exp
 V=${NANO_VENDOR_DIR:-$HERE/../../../watch/NanoOnWatch/Vendor/NanoQEMU}/$PLAT
 mkdir -p $V && rm -f $V/libnanolib.a && xcrun ar rcs $V/libnanolib.a $W/nanolib.o

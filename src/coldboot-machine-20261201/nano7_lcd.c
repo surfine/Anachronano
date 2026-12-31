@@ -1,5 +1,5 @@
 /*
- * nano7_lcd.c -- 0x38900000 LCD controller of the iPod nano 7G (S5L8747):
+ * nano7_lcd.c -- 0x38900000 LCD controller of the iPod nano 7G (S5L8740):
  * two scan-out windows read from DRAM, plus the panel's tearing-effect
  * (TE) pulse that paces the OS display driver.
  *

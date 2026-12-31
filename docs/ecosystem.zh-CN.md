@@ -6,14 +6,14 @@
 
 两个 iOS App 都可以直接在手机上管理模拟器里虚拟 iPod 的文件，但操作方式不同：
 
-- **Anachronano（iOS 27.1 及以上）**：文件在“更多（⋯）› 文件”。nano 7G 的 App 也在“更多”菜单里。这个 App 没有插件槽位列表，要用“导入专案”和“前往文件夹”。
+- **Anachronano（iOS 26 及以上）**：文件在“更多（⋯）› 文件”。nano 7G 的 App 也在“更多”菜单里。这个 App 没有插件槽位列表，要用“导入专案”和“前往文件夹”。
 - **Nano（iPhone SE 和 iPod touch 4）**：点“控制”，再点“檔案”打开文件页。这个 App 提供内置插件槽位，也会读取 `plugins/*.json` 描述文件。它的界面是繁体中文。
 
 两个 App 里，同步都和文件分开。
 
 Anachronano 的**文件**页和 **App** 页见[截图走查](tour.zh-CN.md)（第 3、4 步）。
 
-## Anachronano（iOS 27）
+## Anachronano（iOS 26 及以上）
 
 ### 文件
 

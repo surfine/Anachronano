@@ -1,6 +1,6 @@
 /*
  * nano7_codec.c -- serial port 0 (0x3c300000, VIC IRQ 9) with the audio
- * codec behind it, for the iPod nano 7G (S5L8747).
+ * codec behind it, for the iPod nano 7G (S5L8740).
  *
  * SPI0 is the same synchronous serial port as port 2 (touch, see
  * nano7_touch.c for the register semantics): same transfer routine
