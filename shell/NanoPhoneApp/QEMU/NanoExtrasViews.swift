@@ -393,7 +393,7 @@ struct NanoPersonalSection: View {
                     NoteLabel(note: .init(text: ft("Some changes couldn't sync. iPod tries again automatically."), failed: true))
                 }
                 if extras.personal != 0 {
-                    Text(ft("Edits and deletions on iPod also apply on iPhone. Notes are text files in Files › iPod › Nano Notes."))
+                    Text(ft("Edits and deletions on iPod also apply on iPhone. Notes are text files in Files › On My iPhone › Anachronano › Nano Notes."))
                 }
             }
         }

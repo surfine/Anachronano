@@ -13,7 +13,7 @@ private func ft(_ key: String.LocalizationValue) -> String { FirmwareText.t(key)
 /// app only; tools/self-qemu builds the library).
 ///
 /// The boot files are the user's own and are never bundled: put them in
-/// Files › On My iPhone › iPod › NanoQEMU (nano 7) or NanoQEMU6 (nano 6).
+/// Files › On My iPhone › Anachronano › NanoQEMU (nano 7) or NanoQEMU6 (nano 6).
 @MainActor
 @Observable
 final class NanoQEMUEngine {

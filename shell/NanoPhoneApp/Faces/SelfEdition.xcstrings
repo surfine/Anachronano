@@ -2262,36 +2262,36 @@
         }
       }
     },
-    "Edits and deletions on iPod also apply on iPhone. Notes are text files in Files › iPod › Nano Notes.": {
+    "Edits and deletions on iPod also apply on iPhone. Notes are text files in Files › On My iPhone › Anachronano › Nano Notes.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPod 上的修改和删除也会套用到 iPhone。备忘录是“文件 › iPod › Nano Notes”里的文字档。"
+            "value": "在 iPod 上的修改和删除也会套用到 iPhone。备忘录是“文件 › 我的 iPhone › Anachronano › Nano Notes”里的文字档。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPod 上的修改和刪除也會套用到 iPhone。備忘錄是「檔案 › iPod › Nano Notes」裡的文字檔。"
+            "value": "在 iPod 上的修改和刪除也會套用到 iPhone。備忘錄是「檔案 › 我的 iPhone › Anachronano › Nano Notes」裡的文字檔。"
           }
         }
       }
     },
-    "Edits on the iPod, including deleting events and reminders, sync back. Notes are text files in Files › Nano Notes.": {
+    "Edits on the iPod, including deleting events and reminders, sync back. Notes are text files in Files › On My iPhone › Anachronano › Nano Notes.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPod 上的编辑会同步回来，包括删除行程和提醒事项。备忘录是“文件”里 Nano Notes 的文字档。"
+            "value": "在 iPod 上的编辑会同步回来，包括删除行程和提醒事项。备忘录是“文件 › 我的 iPhone › Anachronano › Nano Notes”里的文字档。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPod 上的編輯會同步回來，包括刪除行程和提醒事項。備忘錄是「檔案」裡 Nano Notes 的文字檔。"
+            "value": "在 iPod 上的編輯會同步回來，包括刪除行程和提醒事項。備忘錄是「檔案 › 我的 iPhone › Anachronano › Nano Notes」裡的文字檔。"
           }
         }
       }
