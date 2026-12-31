@@ -102,7 +102,8 @@ targets:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SELF_EDITION NANO_QEMU PUBLIC_EDITION
         SWIFT_OBJC_BRIDGING_HEADER: NanoPhoneApp/QEMU/NanoQEMU-Bridging.h
         HEADER_SEARCH_PATHS: $(inherited) $(PROJECT_DIR)/NanoPhoneApp/QEMU/SharedSubsystem $(PROJECT_DIR)/../tools/self-qemu/library
-        LIBRARY_SEARCH_PATHS: $(inherited) $(PROJECT_DIR)/Vendor/NanoQEMU/dev
+        LIBRARY_SEARCH_PATHS[sdk=iphoneos*]: $(inherited) $(PROJECT_DIR)/Vendor/NanoQEMU/dev
+        LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]: $(inherited) $(PROJECT_DIR)/Vendor/NanoQEMU/sim
         OTHER_LDFLAGS: $(inherited) -lnanoqemu -lnanoqemu_tci -lnanoqemu_tcti -lnanolib -lsqlite3 -lz -lresolv -liconv -lbz2 -framework VideoToolbox -framework CoreMedia -framework CoreVideo -framework AudioToolbox -framework OpenGLES -framework IOSurface -framework ImageIO -framework Contacts -framework EventKit -framework UserNotifications -framework PhotosUI -framework Photos -framework HealthKit -framework CoreMotion
         CODE_SIGN_ENTITLEMENTS: NanoPhoneApp/AnachronanoPhone.entitlements
 schemes:
