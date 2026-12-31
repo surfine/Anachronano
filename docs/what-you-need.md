@@ -70,7 +70,7 @@ When setup finishes, unplug your iPod (or leave it plugged in) and hold the same
 | iPhone SE, Nano app | nano 7G: Files › On My iPhone › Nano › `nano`; nano 6G: Files › On My iPhone › Nano › `nano6`. |
 | iPod touch 4 (built from source) | nano 7G: `Documents/nano`, nano 6G: `Documents/nano6` in the app's data folder (the app names the missing files if they are not there). See [Build](build.md). |
 
-For the iPhone rows, if Files has no folder with that name yet, create it first.
+For the iPhone rows, open the app once and pick that model so it creates the folder first. Put the files directly inside it (not a copy of the `out` folder); if Files still has no folder with that name, create it.
 
 ## Manual build (if you already have decrypted `.dec` files)
 

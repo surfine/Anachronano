@@ -52,10 +52,12 @@ Saved states stay in `~/Library/Application Support/Anachronano/`.
 
 ### iPhone (iOS 27.1 or later)
 
-Install `Anachronano-iOS27.tipa` with TrollStore, or `Anachronano-iOS27.ipa` with LiveContainer, SideStore, AltStore, or Sideloadly. Then, in Files, move the firmware folders made by `./anachronano setup` into the app:
+Install `Anachronano-iOS27.tipa` with TrollStore, or `Anachronano-iOS27.ipa` with LiveContainer, SideStore, AltStore, or Sideloadly. Open the app once and pick the model you built firmware for: it creates `NanoQEMU` (nano 7G) or `NanoQEMU6` (nano 6G) in Files › On My iPhone › Anachronano. Then copy the firmware into that folder:
 
-- nano 7G: move `NanoQEMU` to Files › On My iPhone › Anachronano
-- nano 6G: move `NanoQEMU6` to Files › On My iPhone › Anachronano
+- nano 7G: copy the contents of `build/firmware/nano7/out/` into Files › On My iPhone › Anachronano › `NanoQEMU`
+- nano 6G: copy the contents of `build/firmware/nano6/out/` into Files › On My iPhone › Anachronano › `NanoQEMU6`
+
+Put the files directly inside that folder, not a copy of the `out` folder.
 
 ### iPhone SE (iOS 15 to 27)
 

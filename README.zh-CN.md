@@ -52,10 +52,12 @@ macOS、iPhone 和 iPhone SE 的现成安装包都在 [Releases](https://github.
 
 ### iPhone（iOS 27.1 及以上）
 
-TrollStore 装 `Anachronano-iOS27.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 装 `Anachronano-iOS27.ipa`。然后在“文件”里把 `./anachronano setup` 生成的固件目录移动到 App 的文件夹：
+TrollStore 装 `Anachronano-iOS27.tipa`，LiveContainer、SideStore、AltStore 或 Sideloadly 装 `Anachronano-iOS27.ipa`。先打开一次 App 并选好要用的机型，它会在 文件 › 我的 iPhone › Anachronano 里建好 `NanoQEMU`（nano 7G）或 `NanoQEMU6`（nano 6G）。再把固件复制进对应目录：
 
-- nano 7G：把 `NanoQEMU` 移到 文件 › 我的 iPhone › Anachronano
-- nano 6G：把 `NanoQEMU6` 移到 文件 › 我的 iPhone › Anachronano
+- nano 7G：把 `build/firmware/nano7/out/` 里的文件复制到 文件 › 我的 iPhone › Anachronano › `NanoQEMU`
+- nano 6G：把 `build/firmware/nano6/out/` 里的文件复制到 文件 › 我的 iPhone › Anachronano › `NanoQEMU6`
+
+文件要直接放在这个目录里，不要套一层 `out` 文件夹。
 
 ### iPhone SE（iOS 15 至 27）
 

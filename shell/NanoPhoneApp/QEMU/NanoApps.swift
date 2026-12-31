@@ -81,6 +81,14 @@ final class NanoApps {
             unsetenv("NANO7_APPS")
             return nil
         }
+        // Without a resident (bundled or copied from the disk) there is no
+        // managed list to build; the iPod runs the apps on its disk instead.
+        guard FileManager.default.fileExists(atPath: residentSource().path) else {
+            UserDefaults.standard.set("off", forKey: Self.modeKey)
+            refresh()
+            unsetenv("NANO7_APPS")
+            return nil
+        }
         // Settled once: reading the disk into Files later must not change it.
         UserDefaults.standard.set("on", forKey: Self.modeKey)
         if UserDefaults.standard.stringArray(forKey: Self.enabledKey) == nil {
@@ -459,6 +467,9 @@ final class NanoApps {
     }
 
     private func automaticMode() -> String {
+        // Nothing to manage: the app ships no bundled apps, so the built-in apps
+        // on the iPod disk stay in use until the user chooses to manage them.
+        guard FileManager.default.fileExists(atPath: Self.bundledResident.path) else { return "off" }
         if diskHasApps() { return "off" }
         if Self.size(of: Self.nand) > 1_000_000_000 { return "off" }
         return "on"

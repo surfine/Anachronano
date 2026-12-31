@@ -100,15 +100,9 @@ final class NanoQEMUEngine {
         nano_qemu_bridge_reload_media()
         readSnapshotDate()
         if let text { showToast(text) }
-        // A state that came back dark must not look like a start that hangs.
-        let turn = UUID()
-        bootTurn = turn
-        Task {
-            try? await Task.sleep(for: .seconds(20))
-            if bootTurn == turn, !hasVisibleFrame { restoredDark = true }
-        }
+        // A restart that hasn't drawn yet is still starting: only a loaded
+        // saved state that comes back dark counts as asleep.
     }
-    @ObservationIgnored private var bootTurn = UUID()
 
     private func readSnapshotDate() {
         let file = "\(mountedState)/manual/devices.vmstate"

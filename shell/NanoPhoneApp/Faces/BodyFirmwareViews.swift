@@ -14,6 +14,7 @@ private func ft(_ key: String.LocalizationValue) -> String { FirmwareText.t(key)
 struct BodyFirmwareScreen: View {
     let face: AppFace
     var flat = false
+    @State private var waking = false
     private var engine: NanoQEMUEngine { .shared }
     private var firmware: BodyFirmware { .shared }
     private var canvas: CGSize { CGSize(width: 240, height: face == .nano6 ? 240 : 432) }
@@ -46,8 +47,11 @@ struct BodyFirmwareScreen: View {
                     if NanoJIT.shared.holdsEngine {
                         NanoJITWait(compact: true)
                     } else if !engine.hasVisibleFrame {
-                        if engine.restoredDark {
-                            note(ft("The screen is asleep."), action: ft("Wake")) { engine.tap(1) }
+                        if engine.restoredDark && !waking {
+                            note(ft("The screen is asleep."), action: ft("Wake")) {
+                                waking = true
+                                engine.tap(1)
+                            }
                         } else {
                             ProgressView()
                                 .accessibilityLabel(Text(ft("Starting")))
@@ -60,6 +64,7 @@ struct BodyFirmwareScreen: View {
         .frame(width: canvas.width, height: canvas.height)
         .clipped()
         .environment(\.colorScheme, .dark)
+        .onChange(of: engine.hasVisibleFrame) { _, visible in if visible { waking = false } }
     }
 
     /// Content on the nano's own screen: plain, no glass.

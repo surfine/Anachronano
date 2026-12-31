@@ -70,7 +70,7 @@ DFU（设备固件更新）是每台 iPod 内置的底层模式。进入 DFU 后
 | iPhone SE，Nano App | nano 7G：文件 › 我的 iPhone › Nano › `nano`；nano 6G：文件 › 我的 iPhone › Nano › `nano6`。 |
 | iPod touch 4（从源码构建） | nano 7G：App 数据目录里的 `Documents/nano`；nano 6G：`Documents/nano6`（缺文件时 App 会提示缺哪几个）。见[构建指南](build.zh-CN.md)。 |
 
-iPhone 的几行如果“文件”里还没有同名目录，先手动新建一个。
+iPhone 的几行先打开一次 App 并选好对应机型，App 会建好同名目录；如果“文件”里仍然没有，再手动新建一个。文件要直接放进目录里，不要套一层 `out` 文件夹。
 
 ## 手动构建（如果你已经有解密好的 `.dec` 文件）
 
