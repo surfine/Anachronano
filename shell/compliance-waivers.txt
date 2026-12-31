@@ -1,0 +1,5 @@
+# Reviewed false positives for this app. Format: FINDING-ID | file | last day | reason
+# PlayerRadio.swift builds an in-app loopback URL (127.0.0.1:<port>) for the radio recorder inside the app itself. No backend or staging host is involved.
+APPLE-2.1-STAGING-BACKEND | NanoPhoneApp/Nano7/PlayerRadio.swift | 2027-06-20 | 127.0.0.1 is the app's own in-process audio recorder, not a backend or staging host
+# MusicKitWebPlayer.swift signs in to the user's own Apple Music account to play the songs they own. Anachronano has no accounts of its own.
+APPLE-5.1.1-NO-ACCOUNT-DELETION | NanoPhoneApp/Music/MusicKitWebPlayer.swift | 2027-06-20 | Apple Music sign-in only; the app has no accounts of its own
