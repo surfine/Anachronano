@@ -44,8 +44,12 @@
 	<true/>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Plays songs from this iPhone's music library.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Copies calendars from this iPhone into the iPod nano's Calendar app.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Place the player on a table in AR. The camera stays on this iPhone.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Copies contacts from this iPhone into the iPod nano's Contacts app.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Saves walks and runs from the replica Fitness app.</string>
 	<key>NSHealthUpdateUsageDescription</key>
@@ -56,6 +60,8 @@
 	<string>The firmware uses motion for shake and tilt.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Shows photos in the replica Photos app.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Copies reminders from this iPhone into the iPod nano's Reminders app.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchScreen</key>
