@@ -133,11 +133,13 @@ struct ClioHomeView: View {
         #endif
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { stackBottom = $0 }
         .overlay(alignment: .bottom) {
+            #if !PUBLIC_EDITION
             Group {
                 if low { Color.clear.frame(height: 0) } else { ClioQuickplayRow(runtime: runtime) }
             }
             .padding(.bottom, miniPlayerHeight > 0 ? miniPlayerHeight + 8 : ClioLayout.cornerInsetY + 8)
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { dockTop = $0 }
+            #endif
         }
     }
 
@@ -249,6 +251,7 @@ struct ClioHomeLight: View {
         case .radio: ClioClockLight.radioPreset(for: Date())
         case .music: nil
         case .podcasts: .dusk
+        case .audiobooks: .dusk
         case .videos: .night
         case .photos: .dawn
         case .memos: .mist

@@ -183,7 +183,7 @@ struct ClioNowPlayingView: View {
         .task(id: taskKey) {
             await loadCoverLight()
         }
-        #if os(iOS)
+        #if os(iOS) && !PUBLIC_EDITION
         .task(id: passKey) {
             // Look up the song's catalog ID once it is on screen, so passing
             // it starts with nothing left to ask Apple Music (F4).
@@ -248,10 +248,12 @@ struct ClioNowPlayingView: View {
             }
         }
         .task(id: info?.title) {
+            #if !PUBLIC_EDITION
             if ClioDebug.bookletPage != nil, info != nil, !showBooklet {
                 try? await Task.sleep(for: .milliseconds(300))
                 showBooklet = true
             }
+            #endif
         }
         #endif
         .animation(ClioMotion.animation(reduceMotion: reduceMotion), value: pageKind)
@@ -265,6 +267,7 @@ struct ClioNowPlayingView: View {
         .onChange(of: readsHinge) { _, reading in
             if !reading { hingeAngle = nil }
         }
+        #if !PUBLIC_EDITION
         .sheet(isPresented: $showBooklet) {
             if let info {
                 bookletSheet(for: info)
@@ -274,6 +277,7 @@ struct ClioNowPlayingView: View {
             guard showBooklet, let info else { return }
             bookletAlbumSongs = await albumSongs(for: info)
         }
+        #endif
         #if os(tvOS)
         .defaultFocus($tvFocus, "play")
         // The shared rows inside Now Playing take the remote's focus from
@@ -800,6 +804,7 @@ struct ClioNowPlayingView: View {
                             size: 22, rotates: false,
                             focusPrefix: "np-right",
                             shrinksToFit: shrinksHeaderToFit)
+            #if !PUBLIC_EDITION
             if !isRadio, podcastEpisode == nil, !info.album.isEmpty {
                 Button { showBooklet = true } label: {
                     Image(systemName: "book")
@@ -814,6 +819,7 @@ struct ClioNowPlayingView: View {
                 #endif
                 .accessibilityLabel(Text(String(localized: "Booklet")))
             }
+            #endif
         }
         .frame(minHeight: 44)
     }
@@ -908,12 +914,18 @@ struct ClioNowPlayingView: View {
                             .buttonStyle(.plain)
                         }
                         if showAlbum {
+                            #if PUBLIC_EDITION
+                            Text(album)
+                                .font(small(album))
+                                .clioOnLight(.glow)
+                            #else
                             Button { showBooklet = true } label: {
                                 Text(album)
                                     .font(small(album))
                                     .clioOnLight(.glow)
                             }
                             .buttonStyle(.plain)
+                            #endif
                         }
                     }
                     .lineLimit(1)
@@ -1194,6 +1206,9 @@ struct ClioNowPlayingView: View {
         let isPodcast = podcastEpisode != nil
         return HStack(spacing: 0) {
             if isRadio {
+                #if PUBLIC_EDITION
+                Color.clear.frame(width: 46, height: keyHeight)
+                #else
                 let station = runtime.radio.currentStation
                 let pinned = station.map { ClioQuickplay.shared.isPinned(.station($0)) } ?? false
                 transportKey(pinned ? "pin.fill" : "pin",
@@ -1204,6 +1219,7 @@ struct ClioNowPlayingView: View {
                     runtime.sendPinnedStationsToWatch()
                 }
                 .disabled(station == nil)
+                #endif
             } else if isPodcast {
                 let rate = playback.podcast.rate
                 let speeds: [Double] = [0.75, 1, 1.25, 1.5, 2]
@@ -1619,6 +1635,13 @@ struct ClioNowPlayingView: View {
             if composer == nil, !info.album.isEmpty,
                info.album.trimmingCharacters(in: .whitespacesAndNewlines)
                    .caseInsensitiveCompare(info.artist.trimmingCharacters(in: .whitespacesAndNewlines)) != .orderedSame {
+                #if PUBLIC_EDITION
+                Text(info.album)
+                    .font(ClioType.row22(info.album, classical: serif))
+                    .clioOnLight(.secondary)
+                    .environment(\.clioOnFocusPlate, tvFocused("album"))
+                    .contentShape(.rect)
+                #else
                 Button { showBooklet = true } label: {
                     Text(info.album)
                         .font(ClioType.row22(info.album, classical: serif))
@@ -1631,6 +1654,7 @@ struct ClioNowPlayingView: View {
                 .modifier(ClioTVRowFocus(id: "album", binding: $tvFocus))
                 #endif
                 .accessibilityHint(Text(String(localized: "Booklet")))
+                #endif
             }
         }
         .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
@@ -1640,7 +1664,9 @@ struct ClioNowPlayingView: View {
 
     private func openName(_ name: String, composer: Bool) {
         // The song that comes with ClioPod has no others beside it in the library.
+        #if !PUBLIC_EDITION
         if playback.currentSong?.id == ClioCarol.id { return showBooklet = true }
+        #endif
         runtime.libraryJump = ClioLibraryJump(name: name, composer: composer)
         runtime.route = .library
         runtime.showNowPlaying = false
@@ -1670,8 +1696,10 @@ struct ClioNowPlayingView: View {
                 // the cover page: the outgoing page must not carry it onto
                 // lyrics or up next while they fade in.
                 .frame(maxWidth: .infinity, alignment: .leading)
+                #if !PUBLIC_EDITION
                 .popoverTip(pageKind == .cover ? ClioTips.nowPlaying.currentTip as? ClioPassTitleTip : nil,
                             arrowEdge: .top)
+                #endif
                 .tipViewStyle(ClioTipStyle())
                 .accessibilityIdentifier("clio.title")
             if let line = classical.flatMap(ClioClassicalText.movementLine) {
@@ -2567,7 +2595,7 @@ private extension View {
 extension View {
     /// Touch and hold the title to pass the song: Pass exists on the iPhone.
     @ViewBuilder func clioPassTitleGesture() -> some View {
-        #if os(iOS)
+        #if os(iOS) && !PUBLIC_EDITION
         onLongPressGesture(minimumDuration: 0.45) {
             ClioPassTitleTip().invalidate(reason: .actionPerformed)
             ClioPassComposer.shared.composeNowPlaying()

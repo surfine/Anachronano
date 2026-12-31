@@ -66,6 +66,8 @@ struct FaceLanding {
             router.land(on: .audiobooks) { $0.bookStack = runtime.podcastShow.map { [.episodes($0)] } ?? [] }
         case .podcasts:
             router.land(on: .podcasts) { $0.podcastStack = runtime.podcastShow.map { [.episodes($0)] } ?? [] }
+        case .audiobooks:
+            router.land(on: .audiobooks) { $0.bookStack = runtime.podcastShow.map { [.episodes($0)] } ?? [] }
         case .videos: router.land(on: .videos)
         case .memos: router.land(on: .voiceMemos) { if runtime.memos.recorder.phase == .idle { $0.memoStack = [.list] } }
         case .photos:
@@ -142,7 +144,7 @@ struct FaceLanding {
             }
         case .audiobooks:
             if router.bookStack.last == .episodePlayer { nowPlaying(over: .podcasts) } else {
-                runtime.route = .podcasts
+                runtime.route = .audiobooks
                 if case let .episodes(id)? = router.bookStack.last { runtime.podcastShow = id } else { runtime.podcastShow = nil }
             }
         case .voiceMemos: runtime.route = .memos

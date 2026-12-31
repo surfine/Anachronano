@@ -15,6 +15,8 @@ struct ClioPodcastsView: View {
     @Environment(\.clioTVFocusedID) private var tvFocusedID
     /// Side by side, the episodes of one show are a page of their own.
     var showsEpisodes = false
+    /// The audiobooks word's page: only the books in the library.
+    var booksOnly = false
 
     @State private var searching = false
     @State private var deleting: PodcastSubscription?
@@ -35,7 +37,8 @@ struct ClioPodcastsView: View {
     }
 
     private var pageTitle: String {
-        showsEpisodes ? shownShow?.title ?? "" : String(localized: "podcasts")
+        if showsEpisodes { return shownShow?.title ?? "" }
+        return booksOnly ? String(localized: "audiobooks") : String(localized: "podcasts")
     }
 
     private var palette: ClioLightPalette {
@@ -49,7 +52,7 @@ struct ClioPodcastsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ClioScreenTitle(title: pageTitle)
-                        .clioMatched(id: showsEpisodes ? "clio-podcast-show" : "clio-word-podcasts",
+                        .clioMatched(id: showsEpisodes ? "clio-podcast-show" : (booksOnly ? "clio-word-audiobooks" : "clio-word-podcasts"),
                                      namespace: stackNamespace, reduceMotion: reduceMotion)
                         .padding(.top, slot?.short == true ? 0 : ClioLayout.titleBelowBar)
                     if showsEpisodes {
@@ -57,6 +60,9 @@ struct ClioPodcastsView: View {
                             episodeList(show)
                                 .padding(.leading, -12)
                         }
+                    } else if booksOnly {
+                        subscriptionsList
+                            .padding(.top, ClioLayout.sectionGap)
                     } else {
                     // iPad: search on the left, subscriptions on the right.
                     ClioPageColumns {
@@ -185,20 +191,24 @@ struct ClioPodcastsView: View {
     @ViewBuilder
     private var subscriptionsList: some View {
         let books = podcasts.library.books
-        if podcasts.library.sorted.isEmpty {
-            Text(String(localized: "No subscriptions yet"))
-                .font(ClioType.row22())
-                .clioOnLight(.glow)
-        } else {
-            rows(podcasts.library.sorted, prefix: "show")
+        if !booksOnly {
+            if podcasts.library.sorted.isEmpty {
+                Text(String(localized: "No subscriptions yet"))
+                    .font(ClioType.row22())
+                    .clioOnLight(.glow)
+            } else {
+                rows(podcasts.library.sorted, prefix: "show")
+            }
         }
         if !books.isEmpty {
-            Text(String(localized: "audiobooks"))
-                .font(ClioType.largeRow30())
-                .clioOnLight(.focus)
-                .padding(.top, ClioLayout.sectionGap)
-                .padding(.bottom, 8)
-                .accessibilityAddTraits(.isHeader)
+            if !booksOnly {
+                Text(String(localized: "audiobooks"))
+                    .font(ClioType.largeRow30())
+                    .clioOnLight(.focus)
+                    .padding(.top, ClioLayout.sectionGap)
+                    .padding(.bottom, 8)
+                    .accessibilityAddTraits(.isHeader)
+            }
             rows(books, prefix: "book")
         }
     }
@@ -233,11 +243,15 @@ struct ClioPodcastsView: View {
                         .clioPlaced(sub.id)
                         #if os(iOS)
                         .contextMenu {
+                            #if !PUBLIC_EDITION
                             ClioPinMenuItem(content: .podcast(sub))
+                            #endif
                             if sub.isBook {
                                 Button(String(localized: "Delete Book"), systemImage: "trash", role: .destructive) { deleting = sub }
                             } else {
+                                #if !PUBLIC_EDITION
                                 ClioPassMenuItem(content: .podcast(sub))
+                                #endif
                             }
                         }
                         #endif

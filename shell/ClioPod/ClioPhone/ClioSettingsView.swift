@@ -65,6 +65,7 @@ struct ClioSettingsView: View {
                             focusID: "set:lyrics")
             #endif
             }
+            #if !PUBLIC_EDITION
             if SettingsRow.quickplayOnHome.onThisPlatform {
             ClioSettingsRow(title: String(localized: "QuickPlay on Home"),
                             subtitle: String(localized: "Recent, pinned, Ice and Moments under the Home words. On Home, swipe the row down to fold it to one line."),
@@ -72,6 +73,7 @@ struct ClioSettingsView: View {
                                             set: { ClioQuickplay.shared.onHome = $0 }),
                             focusID: "set:quickplay")
             }
+            #endif
             if SettingsRow.arrangeHome.onThisPlatform {
             ClioSettingsRow(title: String(localized: "Arrange Home"),
                             trailing: ClioHomeOrder.shared.arrangement.isDefault ? String(localized: "You can also hold a word on Home") : String(localized: "Your own order"),
@@ -93,6 +95,7 @@ struct ClioSettingsView: View {
                             focusID: "set:shake")
             }
             #endif
+            #if !PUBLIC_EDITION
             if SettingsRow.otherDevices.onThisPlatform {
             ClioSettingsRow(title: String(localized: "Continue on your other devices"),
                             subtitle: String(localized: "Your iCloud keeps where each iPhone, iPad and Apple Watch stopped, and your stars. QuickPlay offers the place on the others; each one still plays on its own."),
@@ -100,6 +103,7 @@ struct ClioSettingsView: View {
                                             set: { ClioPlaceShelf.shared.setOn($0); StarStore.shared.meetCloud() }),
                             focusID: "set:devices")
             }
+            #endif
           } secondary: {
             if SettingsRow.fitness.onThisPlatform {
             ClioSettingsRow(title: String(localized: "Fitness"),
@@ -342,11 +346,13 @@ struct ClioAboutView: View {
                 .contentShape(.rect)
                 .onTapGesture { FaceSwitch.shared.versionTapped() }
                 #endif
+            #if !PUBLIC_EDITION
             ClioSettingsRow(title: ClioCarol.song.title,
                             subtitle: String(localized: "A Christmas song from ClioPod"),
                             focusID: "about:carol") {
                 runtime.playQuickplay(ClioQuickplayItem(content: .music(ClioCarol.entry)))
             }
+            #endif
             #if os(iOS)
             #if SELF_EDITION
             Link(destination: ClioLinks.appStore) {

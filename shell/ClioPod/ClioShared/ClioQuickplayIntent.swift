@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) && !PUBLIC_EDITION
 import AppIntents
 
 /// Quickplay from the Action Button or Control Center (12-20 H17): plays the

@@ -78,9 +78,11 @@ struct ClioFrontHost: View {
             .fullScreenCover(isPresented: $front.showsVideo, onDismiss: { runtime.playback.stopVideoPlayback() }) {
                 ClioVideoPlayerView(runtime: runtime) { front.showsVideo = false }
             }
+            #if !PUBLIC_EDITION
             .sheet(isPresented: $trail.showBooklet) {
                 if let drill = trail.drill { ClioAlbumBooklet(drill: drill, runtime: runtime) }
             }
+            #endif
             .sheet(item: $trail.workPage) { page in
                 ClioWorkView(work: page.work, excludingAlbum: page.album, runtime: runtime,
                              palette: trail.lightPalette)
@@ -92,6 +94,7 @@ struct ClioFrontHost: View {
                     Task { await runtime.importFiles(urls) }
                 }
             }
+            #if !PUBLIC_EDITION
             .alert(String(localized: "Write a Line"),
                    isPresented: Binding(get: { front.moment != nil }, set: { if !$0 { front.moment = nil } }),
                    presenting: front.moment) { moment in
@@ -101,6 +104,7 @@ struct ClioFrontHost: View {
             } message: { moment in
                 Text(ClioMomentText.name(moment))
             }
+            #endif
     }
 }
 

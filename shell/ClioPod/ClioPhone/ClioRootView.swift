@@ -12,7 +12,9 @@ struct ClioRootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     #if os(iOS)
+    #if !PUBLIC_EDITION
     @Bindable private var composer = ClioPassComposer.shared
+    #endif
     @SceneStorage("clio.navigationPath") private var savedPathRaw: String = ""
     @State private var restoredPath = false
     /// True while the pages restored at launch are on screen.
@@ -27,7 +29,7 @@ struct ClioRootView: View {
     /// take the place of others.
     @State private var turned = false
 
-    #if os(iOS)
+    #if os(iOS) && !PUBLIC_EDITION
     /// The pass sheet's draft for one of its two hosts: Now Playing while it
     /// is open, the root otherwise.
     private func passDraft(inNowPlaying: Bool) -> Binding<ClioPassDraft?> {
@@ -118,9 +120,11 @@ struct ClioRootView: View {
             // A pass made in Now Playing is presented from Now Playing: the
             // root below is already presenting this cover and cannot present
             // a sheet until the cover is gone (F4, 2026-12-21).
+            #if !PUBLIC_EDITION
             .sheet(item: passDraft(inNowPlaying: true)) { draft in
                 ClioPassSheet(draft: draft)
             }
+            #endif
             .clioToast(runtime: runtime, active: runtime.showNowPlaying)
             .clioPlaylistSheets(runtime: runtime, active: runtime.showNowPlaying)
             .animation(ClioMotion.animation(reduceMotion: reduceMotion), value: runtime.toast)
@@ -144,9 +148,11 @@ struct ClioRootView: View {
         .clioToast(runtime: runtime, active: !runtime.showNowPlaying)
         #if os(iOS)
         .background { Color.clear.clioPlaylistSheets(runtime: runtime, active: !runtime.showNowPlaying) }
+        #if !PUBLIC_EDITION
         .sheet(item: passDraft(inNowPlaying: false)) { draft in
             ClioPassSheet(draft: draft)
         }
+        #endif
         #endif
         .animation(ClioMotion.animation(reduceMotion: reduceMotion), value: runtime.toast)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { runtime.screenHeight = $0 }
@@ -259,6 +265,7 @@ struct ClioRootView: View {
         #if os(iOS)
         case .radio: ClioRadioView(runtime: runtime).clioHidesBack()
         case .podcasts: ClioPodcastsView(runtime: runtime).clioHidesBack()
+        case .audiobooks: ClioPodcastsView(runtime: runtime, booksOnly: true).clioHidesBack()
         case .videos: ClioPhotosView(runtime: runtime, initialTab: 1)
         case .photos: ClioPhotosView(runtime: runtime, initialTab: 0)
         case .memos: ClioMemosView(runtime: runtime).clioHidesBack()
@@ -268,6 +275,7 @@ struct ClioRootView: View {
         #else
         case .radio: ClioRadioView(runtime: runtime)
         case .podcasts: ClioPodcastsView(runtime: runtime)
+        case .audiobooks: ClioPodcastsView(runtime: runtime, booksOnly: true)
         case .clock: ClioClockView(runtime: runtime)
         case .settings: ClioSettingsView(runtime: runtime)
         case .videos: ClioPhotosView(runtime: runtime, initialTab: 1)

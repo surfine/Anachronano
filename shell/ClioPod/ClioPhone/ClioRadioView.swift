@@ -311,8 +311,10 @@ struct ClioRadioView: View {
                             }
                             #if os(iOS)
                             .contextMenu {
+                                #if !PUBLIC_EDITION
                                 ClioPinMenuItem(content: .station(station))
                                 ClioPassMenuItem(content: .station(station))
+                                #endif
                                 Button(String(localized: "Remove station"), systemImage: "trash", role: .destructive) {
                                     withAnimation(ClioMotion.animation(reduceMotion: reduceMotion)) { runtime.removeStation(station) }
                                 }

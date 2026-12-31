@@ -1,8 +1,8 @@
 import Foundation
 
-/// The nine words on the ClioPod home screen: every entry point in the app.
+/// The words on the ClioPod home screen: every entry point in the app.
 enum ClioHomeWord: String, CaseIterable, Identifiable {
-    case radio, music, podcasts, videos, photos, memos, clock, fitness, settings
+    case radio, music, podcasts, audiobooks, videos, photos, memos, clock, fitness, settings
 
     var id: String { rawValue }
     var title: String {
@@ -10,6 +10,7 @@ enum ClioHomeWord: String, CaseIterable, Identifiable {
         case .radio: String(localized: "radio")
         case .music: String(localized: "music")
         case .podcasts: String(localized: "podcasts")
+        case .audiobooks: String(localized: "audiobooks")
         case .videos: String(localized: "videos")
         case .photos: String(localized: "photos")
         case .memos: String(localized: "memos")
@@ -23,6 +24,7 @@ enum ClioHomeWord: String, CaseIterable, Identifiable {
         case .radio: .radio
         case .music: .library
         case .podcasts: .podcasts
+        case .audiobooks: .audiobooks
         case .videos: .videos
         case .photos: .photos
         case .memos: .memos

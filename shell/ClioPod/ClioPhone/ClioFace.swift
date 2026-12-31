@@ -35,7 +35,9 @@ struct ClioEngine: ViewModifier {
                 } else if phase == .background {
                     ClioQuickActions.refresh()
                     runtime.refreshWidgets()
+                    #if !PUBLIC_EDITION
                     ClioPassShelfWriter.refresh()
+                    #endif
                     Task { await ClioSpotlight.refresh() }
                 }
             }

@@ -311,6 +311,7 @@ struct ClioLibraryView: View {
                     ClioQuickplay.shared.played(.music(entry))
                 }
                 Spacer(minLength: 0)
+                #if !PUBLIC_EDITION
                 Button { showBooklet = true } label: {
                     Image(systemName: "book")
                         .font(.system(size: 19, weight: .medium))
@@ -323,6 +324,7 @@ struct ClioLibraryView: View {
                 .clioPressFadeStyle()
                 .modifier(ClioTVRowFocus(id: "lib:booklet", binding: tvRowFocus))
                 .accessibilityLabel(Text(String(localized: "Booklet")))
+                #endif
             }
         }
     }
@@ -345,6 +347,7 @@ struct ClioLibraryView: View {
                 showSearch = true
             }
             #endif
+            #if !PUBLIC_EDITION
             if slot?.onTable != true {
                 ClioQuickplayGrid(runtime: runtime)
                     .padding(.top, slot?.short == true ? 12 : ClioLayout.sectionGap)
@@ -353,6 +356,7 @@ struct ClioLibraryView: View {
                     .clioProbe("qp-grid")
                     #endif
             }
+            #endif
         }
     }
 
@@ -458,6 +462,7 @@ struct ClioLibraryView: View {
                     }
                 }
             }
+            #if !PUBLIC_EDITION
             if drill?.albumArtist != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -467,6 +472,7 @@ struct ClioLibraryView: View {
                     }
                 }
             }
+            #endif
             if depth == 0 {
                 ToolbarItem(placement: .primaryAction) { searchButton }
             }

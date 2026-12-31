@@ -14,7 +14,11 @@ struct ClioTableDeck: View {
             if runtime.playback.nowPlaying != nil, runtime.playback.source != .video {
                 ClioNowPlayingView(runtime: runtime, deck: namespace)
             } else {
+                #if PUBLIC_EDITION
+                Color.clear
+                #else
                 quickplay
+                #endif
             }
         }
         .frame(maxWidth: .infinity)

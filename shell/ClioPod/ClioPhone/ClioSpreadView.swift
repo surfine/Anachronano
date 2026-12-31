@@ -360,6 +360,7 @@ struct ClioSpreadView: View {
             #endif
         case .radio: ClioRadioView(runtime: runtime)
         case .podcasts: ClioPodcastsView(runtime: runtime)
+        case .audiobooks: ClioPodcastsView(runtime: runtime, booksOnly: true)
         case .clock: ClioClockView(runtime: runtime)
         case .settings: ClioSettingsView(runtime: runtime)
         case .videos: ClioPhotosView(runtime: runtime, initialTab: 1)

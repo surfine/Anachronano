@@ -1,7 +1,7 @@
 import Foundation
 
 enum ClioRoute: String, CaseIterable, Identifiable {
-    case home, radio, library, podcasts, videos, photos, memos, clock, fitness, settings
+    case home, radio, library, podcasts, audiobooks, videos, photos, memos, clock, fitness, settings
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -9,6 +9,7 @@ enum ClioRoute: String, CaseIterable, Identifiable {
         case .library: String(localized: "music")
         case .radio: String(localized: "radio")
         case .podcasts: String(localized: "podcasts")
+        case .audiobooks: String(localized: "audiobooks")
         case .videos: String(localized: "videos")
         case .clock: String(localized: "clock")
         case .fitness: String(localized: "fitness")

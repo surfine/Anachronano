@@ -261,6 +261,7 @@ final class ClioRuntime {
         guard !started else { return }
         started = true
 #if os(iOS)
+        #if !PUBLIC_EDITION
         PlayerIncoming.shared.passReceiver = { [weak self] url in self?.receivePass(from: url) ?? false }
         watchSync.remote.onPlayPass = { [weak self] token in
             guard let pass = PassPayload.decode(token) else { return }
@@ -269,6 +270,7 @@ final class ClioRuntime {
         watchSync.remote.onSaveMoment = { [weak self] request in
             Task { await self?.saveMoment(fromWatch: request) }
         }
+        #endif
         watchSync.remote.shuffleProvider = { [weak self] in self?.shuffleOn ?? false }
         watchSync.remote.onToggleShuffle = { [weak self] in self?.toggleShuffle() }
         watchSync.remote.sleepMinutesProvider = { [weak self] in self?.sleepTimer.chosenMinutes }
@@ -299,11 +301,13 @@ final class ClioRuntime {
                   let item = (ClioQuickplay.shared.pins + ClioQuickplay.shared.history).first(where: { $0.id == id }) else { return }
             self.playQuickplay(item)
         }
+        #if !PUBLIC_EDITION
         watchSync.remote.onPlayMoment = { [weak self] id in
             guard let self,
                   let moment = ClioMoments.shared.moments.first(where: { $0.id == id }) else { return }
             Task { await self.playMoment(moment) }
         }
+        #endif
         watchSync.remote.onRequestCatalog = { [weak self] in
             self?.accounts.publishNow()
         }
@@ -408,10 +412,12 @@ final class ClioRuntime {
                 return nil
             }
         }
+        #if !PUBLIC_EDITION
         watchSync.remote.passProvider = { [weak self] in
             guard let self, case .success(let p) = await ClioPassMaker.nowPlayingPass(runtime: self) else { return nil }
             return p.encoded()
         }
+        #endif
         accounts.publish = { [transport = watchSync.transport] in transport.publishCatalog($0) }
         watchSync.onWatchReachable = { [weak self] in
             guard let self else { return }
@@ -439,7 +445,7 @@ final class ClioRuntime {
         let lastPlaying = max(UserDefaults.standard.double(forKey: Self.lastPlayingKey),
                               playback.restoreLast() ?? 0)
         startPlayingWatch()
-        #if os(iOS)
+        #if os(iOS) && !PUBLIC_EDITION
         startPlaces()
         #endif
         #if DEBUG
@@ -449,7 +455,9 @@ final class ClioRuntime {
                                               uniquingKeysWith: { a, _ in a }))
         }
         #endif
+        #if !PUBLIC_EDITION
         if !ClioDebug.isDemo { StarStore.shared.start { ClioPlaceShelf.shared.allowsCloud } }
+        #endif
         await openOnNowPlayingIfPlaying(lastPlaying: lastPlaying)
         #if os(iOS)
         // The episode hooks must be in place before the first sync plan, or that
@@ -457,7 +465,9 @@ final class ClioRuntime {
         _ = ClioWatchCarry.shared
         Task {
             await watchSync.start()
+            #if !PUBLIC_EDITION
             ClioIce.shared.sendToWatch()
+            #endif
             sendPinnedStationsToWatch()
             accounts.schedulePublish(force: true)
             ClioWatchCarry.shared.sendPodcasts(podcasts.library, sync: watchSync)
@@ -480,7 +490,7 @@ final class ClioRuntime {
         if let probe = UserDefaults.standard.string(forKey: "clioLyricsProbe") { Task { await lyricsProbe(probe) } }
         if ClioDebug.isDemo {
             await seedDemoQuickplay()
-            #if os(iOS)
+            #if os(iOS) && !PUBLIC_EDITION
             ClioIce.shared.seedDemo()
             #endif
         }
@@ -695,7 +705,7 @@ final class ClioRuntime {
 
     func becameActive() async {
         clock.bringBackCards()
-        #if os(iOS)
+        #if os(iOS) && !PUBLIC_EDITION
         ClioIce.shared.melt()
         // Cards opened in Messages since ClioPod was last in front.
         let received = ClioPassShelf.takeInbox()
@@ -707,7 +717,9 @@ final class ClioRuntime {
         #endif
         accounts.current.refreshSystemState()
         playback.reloadWidgets()
+        #if !PUBLIC_EDITION
         ClioPlaceShelf.shared.read()
+        #endif
         accounts.publishNow()
         await drainShared()
         #if os(iOS)
@@ -903,7 +915,9 @@ final class ClioRuntime {
                                          start: 61, lyric: spec.2),
                        entry: song, light: spec.1.palette, sentence: spec.3)
         }
+        #if !PUBLIC_EDITION
         ClioMoments.shared.seedDemo(moments)
+        #endif
         // Tagged songs for the radio screen (demo runs only; illustrative names).
         if radio.state.taggedSongs.isEmpty {
             let now = Date()
@@ -983,14 +997,16 @@ final class ClioRuntime {
             #endif
             return
         }
-        #if os(iOS)
+        #if os(iOS) && !PUBLIC_EDITION
         if receivePass(from: url) { return }
         #endif
         // The Moments widget: back to that second.
+        #if !PUBLIC_EDITION
         if let id = ClioMomentShelf.id(from: url) {
             if let moment = ClioMoments.shared.moments.first(where: { $0.id == id }) { await playMoment(moment) }
             return
         }
+        #endif
         if let link = await PlayerIncoming.shared.handle(url) { await open(link) }
     }
 
@@ -1247,7 +1263,7 @@ final class ClioRuntime {
         let list = await songs(for: entry)
         guard !list.isEmpty else { return false }
         playback.play(list, startAt: 0)
-        #if os(iOS)
+        #if os(iOS) && !PUBLIC_EDITION
         if entry.id == ClioCarol.id { ClioCarol.shared.open() }
         #endif
         ClioQuickplay.shared.played(.music(entry))

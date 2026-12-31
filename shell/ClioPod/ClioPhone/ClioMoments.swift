@@ -126,11 +126,15 @@ enum ClioMomentText {
 extension ClioRuntime {
     /// Now Playing can be kept as a moment when it has a position: a song or an episode.
     var canSaveMoment: Bool {
+        #if PUBLIC_EDITION
+        false
+        #else
         guard playback.nowPlaying != nil else { return false }
         switch playback.source {
         case .account, .imported, .podcast: return true
         case .radio, .video: return false
         }
+        #endif
     }
 
     /// Keeps what plays now. Returns the moment, or nil when nothing can be kept.

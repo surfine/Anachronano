@@ -32,8 +32,10 @@ struct ClioSongMenuItems: View {
         if entry.kind == .song {
             Button(String(localized: "Use as Sprint Song"), systemImage: "bolt") { ClioFitnessPlan.shared.sprint = entry }
         }
+        #if !PUBLIC_EDITION
         ClioPinMenuItem(content: .music(entry))
         ClioPassMenuItem(content: .music(entry))
+        #endif
     }
 }
 

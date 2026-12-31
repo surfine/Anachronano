@@ -352,7 +352,7 @@ struct ClioLyricsView: View {
                         arrowEdge: .top)
             .tipViewStyle(ClioTipStyle())
             .contextMenu {
-                #if os(iOS)
+                #if os(iOS) && !PUBLIC_EDITION
                 if !lyrics.lines[index].text.isEmpty {
                     Button(String(localized: "Pass This Line"), systemImage: "hand.point.up.left") {
                         ClioLyricLineTip().invalidate(reason: .actionPerformed)
