@@ -95,10 +95,10 @@ shasum -a 256 -c SHA256SUMS
 | --- | --- | --- | --- |
 | macOS（发布版仅 Apple Silicon；Intel 从源码构建） | `Anachronano-macOS.zip`、`build/macos/Anachronano.app` 或 `./anachronano run` | nano 6G、nano 7G | 打包后的 App 能让两款机型启动到主屏 |
 | iPhone SE 第一代（iOS 15.8.8） | `NanoOnSE.tipa`、`.ipa` 或 `.deb` | nano 7G、nano 6G | 用 JIT 时从存档启动到主屏约 0.4 秒 |
-| iOS 27.1 及以上的 iPhone（在 iOS 27 模拟器中测量） | `Anachronano-iOS27.tipa` 或 `.ipa` | nano 7G、nano 6G | 空闲占用 7–8% CPU；启动 4.5 秒；菜单与翻页 46–60 fps；音乐 21 fps |
+| iOS 27.1 及以上的 iPhone（在 iPhone 18 Pro、iOS 27.3 上测量） | `Anachronano-iOS27.tipa` 或 `.ipa` | nano 7G、nano 6G | 空闲占用单核 21–25%；启动 6.4–7.0 秒；翻页与列表 52–60 fps；音乐 38–42 fps；设置首次打开会短暂停顿 |
 | iPod touch 4（iOS 5.1） | 从源码构建；越狱 + SSH | nano 7G、nano 6G | 翻页、列表和音乐 40–60 fps；原厂 App 刚打开的一瞬间会短暂掉帧 |
 
-iOS 27 的数字来自 iOS 27 模拟器，模拟器里 App 可以使用 JIT。在真机 iPhone 上 App 走 TCTI 解释执行，这一版没有对真机做性能测量。
+在真机 iPhone 上 iOS 27 App 走 TCTI 线程解释执行；iOS 27 模拟器可以使用 JIT，所以启动更快（4.5 秒，空闲 7–8% CPU）。
 
 ## 主要功能
 

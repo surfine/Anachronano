@@ -95,10 +95,10 @@ Full DFU button steps, troubleshooting, and the folder for each target are in [W
 | --- | --- | --- | --- |
 | macOS (Apple Silicon for the release app; Intel from source) | `Anachronano-macOS.zip`, `build/macos/Anachronano.app`, or `./anachronano run` | nano 6G, nano 7G | Both models boot to the home screen in the packaged app |
 | iPhone SE 1st gen (iOS 15.8.8) | `NanoOnSE.tipa`, `.ipa`, or `.deb` | nano 7G, nano 6G | Boots from a saved state to the home screen in about 0.4 s with JIT |
-| iPhone on iOS 27.1 and later (measured in the iOS 27 Simulator) | `Anachronano-iOS27.tipa` or `.ipa` | nano 7G, nano 6G | Idle 7–8% CPU; boot 4.5 s; menus and pages 46–60 fps; music 21 fps |
+| iPhone on iOS 27.1 and later (measured on iPhone 18 Pro, iOS 27.3) | `Anachronano-iOS27.tipa` or `.ipa` | nano 7G, nano 6G | Idle 21–25% of one core; boot 6.4–7.0 s; pages and lists 52–60 fps; music 38–42 fps; Settings opens with a brief pause |
 | iPod touch 4 (iOS 5.1) | Build from source; jailbreak + SSH | nano 7G, nano 6G | 40–60 fps on pages, lists and music; the first moment of a stock app dips briefly |
 
-The iOS 27 numbers come from the iOS 27 Simulator, where the app can use JIT. On a physical iPhone the app runs on the TCTI interpreter; that path was not benchmarked for this release.
+On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. The iOS 27 Simulator can use JIT instead, so it starts faster (4.5 s boot, 7–8% idle CPU).
 
 ## Features
 
