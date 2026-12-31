@@ -121,7 +121,7 @@ On an iPhone the iOS 27 app runs on the TCTI threaded interpreter. A development
 - Video playback can drop frames.
 - Contacts, Calendar, Reminders, and Notes show Chinese text as pinyin and omit accents and emoji. Contacts must be deleted in iOS.
 - Real AirPods and USB sync with iTunes or Finder are untested.
-- The App Store edition is in TestFlight; it runs firmware in the interpreter (no JIT), has no in-app app browser, and draws Replica with its own artwork instead of bitmaps taken from the firmware.
+- The App Store edition is in TestFlight; it runs firmware in the interpreter (no JIT), has no in-app app browser, and draws Replica with its own artwork: every Replica bitmap is redrawn from your own firmware's bitmaps by a tracing tool instead of shipping those bitmaps.
 - The macOS download is for Apple Silicon and is not notarized; Intel Macs build from source.
 - The repository and its releases hold no Apple firmware, disk images, or third-party homebrew binaries; `./anachronano setup` builds the firmware folders from an iPod you own.
 
