@@ -177,7 +177,7 @@ struct ClioRootView: View {
             if newPath.isEmpty { restoredPages = false }
             if !runtime.spread.isOn {
                 if newPath.last != .library { runtime.libraryTrail.reset() }
-                if newPath.last != .podcasts { runtime.podcastShow = nil }
+                if newPath.last != .podcasts, newPath.last != .audiobooks { runtime.podcastShow = nil }
             }
         }
         #endif

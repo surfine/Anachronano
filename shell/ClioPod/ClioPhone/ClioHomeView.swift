@@ -76,6 +76,10 @@ struct ClioHomeView: View {
             let words = ClioHomeOrder.shared.words
             if !now, !words.contains(activeWord) { activeWord = words[0] }
         }
+        // A book removed puts the audiobooks word away while it is lit.
+        .onChange(of: ClioHomeOrder.shared.words) { _, words in
+            if !words.contains(activeWord) { activeWord = words[0] }
+        }
         .onAppear {
             let words = ClioHomeOrder.shared.words
             if !words.contains(activeWord) { activeWord = words[0] }

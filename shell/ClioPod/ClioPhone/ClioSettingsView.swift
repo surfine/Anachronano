@@ -123,7 +123,7 @@ struct ClioSettingsView: View {
             }
             if SettingsRow.importFiles.onThisPlatform {
             ClioSettingsRow(title: String(localized: "Import files"),
-                            trailing: String(localized: "Songs, videos, photos and OPML"),
+                            trailing: String(localized: "Songs, videos, photos, audiobooks and OPML"),
                             focusID: "set:import") {
                 runtime.front.picksFiles = true
             }

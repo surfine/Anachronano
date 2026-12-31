@@ -11,7 +11,7 @@ The simulator always uses JIT. On an iPhone the app normally runs on the TCTI in
 ## 1. The iPod on the screen
 
 <p>
-  <img src="tour/clio-home.jpg" width="150" alt="ClioPod's Home: the words radio, music, podcasts, audiobooks, videos, photos, memos, clock, fitness, emulator and settings">
+  <img src="tour/clio-home.jpg" width="150" alt="ClioPod's Home: the words radio, music, podcasts, videos, photos, memos, clock, fitness, emulator and settings">
   <img src="tour/home-replica.jpg" width="150" alt="The app in Replica mode: an iPod nano 7G body showing the recreated nano home screen with Music, Videos, Fitness, Podcasts, Photos and Radio">
   <img src="tour/firmware-home.jpg" width="150" alt="The app in Firmware mode: the same nano 7G body showing the home screen drawn by the original firmware">
   <img src="tour/firmware-language-picker.jpg" width="150" alt="The nano 7G firmware's own language picker, with English (US) selected and a Done button">

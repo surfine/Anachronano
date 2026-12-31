@@ -3625,6 +3625,22 @@
         }
       }
     },
+    "Import an .m4b or an audiobook file in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「设置」里导入 .m4b 或有声书文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「設定」裡匯入 .m4b 或有聲書檔案。"
+          }
+        }
+      }
+    },
     "Import files": {
       "localizations": {
         "zh-Hans": {
@@ -4997,6 +5013,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "夜航"
+          }
+        }
+      }
+    },
+    "No audiobooks yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有有声书"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有有聲書"
           }
         }
       }
@@ -9048,6 +9080,22 @@
         }
       }
     },
+    "Shows after you import an audiobook": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入有声书后显示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入有聲書後顯示"
+          }
+        }
+      }
+    },
     "Shows all the lyrics.": {
       "localizations": {
         "zh-Hans": {
@@ -9532,6 +9580,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "歌曲、影片、照片與 OPML"
+          }
+        }
+      }
+    },
+    "Songs, videos, photos, audiobooks and OPML": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲、视频、照片、有声书与 OPML"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲、影片、照片、有聲書與 OPML"
           }
         }
       }

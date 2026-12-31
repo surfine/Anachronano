@@ -29,9 +29,17 @@ final class ClioHomeOrder {
         }.map(\.rawValue)
     }
 
+    /// A word whose page has nothing to show until the library holds something:
+    /// audiobooks waits for the first imported book, as the nano 7 icon does.
+    func waitsForContent(_ word: ClioHomeWord) -> Bool {
+        word == .audiobooks && PlayerPodcastModel.shared.library.books.isEmpty
+    }
+
     /// On Home. Settings always stays: it is where the others come back from.
     var words: [ClioHomeWord] {
-        arrangement.shown(Self.names, keeping: ClioHomeWord.settings.rawValue).compactMap(ClioHomeWord.init)
+        arrangement.shown(Self.names, keeping: ClioHomeWord.settings.rawValue)
+            .compactMap(ClioHomeWord.init)
+            .filter { !waitsForContent($0) }
     }
 
     var all: [ClioHomeWord] { arrangement.all(Self.names).compactMap(ClioHomeWord.init) }
@@ -76,16 +84,24 @@ struct ClioHomeArrange: View {
             .padding(.bottom, 8)
         } row: { index, word in
             let hidden = order.isHidden(word)
+            let waits = order.waitsForContent(word)
             HStack(spacing: 0) {
                 Text(word.title)
                     .font(rowHeight == nil ? ClioType.display(word.title) : ClioType.largeRow30(word.title))
                     .tracking(ClioType.stackTracking(word.title))
                     .clioOnLight(.focus)
-                    .opacity(hidden ? 0.32 : 1)
+                    .opacity(hidden || waits ? 0.32 : 1)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity, minHeight: rowHeight, alignment: .leading)
                 if word != .settings {
+                    if waits {
+                        Text(String(localized: "Shows after you import an audiobook"))
+                            .font(ClioType.note13())
+                            .clioOnLight(.glow)
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: 124, alignment: .trailing)
+                    } else {
                     Button { withAnimation(reduceMotion ? ClioMotion.reduced : ClioMotion.snappy) { order.toggle(word) } } label: {
                         Image(systemName: hidden ? "eye.slash" : "eye")
                             .font(ClioType.icon)
@@ -96,6 +112,7 @@ struct ClioHomeArrange: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(hidden ? String(localized: "Show \(word.title)") : String(localized: "Hide \(word.title)")))
+                    }
                 }
             }
             .accessibilityElement(children: .contain)

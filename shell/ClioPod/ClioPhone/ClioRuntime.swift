@@ -1033,7 +1033,7 @@ final class ClioRuntime {
             for _ in 0..<10 where playback.nowPlaying == nil { try? await Task.sleep(for: .milliseconds(100)) }
             guard route == from, !showNowPlaying else { return }
         }
-        route = Self.route(for: link)
+        route = landing(for: link)
         if link == .timer { clockTab = 1 } else if link == .stopwatch { clockTab = 0 }
         showNowPlaying = link == .nowPlaying && playback.nowPlaying != nil && playback.source != .video
         if case .podcast(let feed) = link { podcastShow = feed }
@@ -1046,13 +1046,19 @@ final class ClioRuntime {
 
     func importFiles(_ urls: [URL]) async {
         if let link = await PlayerIncoming.shared.importFiles(urls) {
-            route = Self.route(for: link)
+            route = landing(for: link)
             if case .podcast(let feed) = link { podcastShow = feed }
             if route == .photos { await photos.open() }
             lastMessage = String(localized: "Imported.")
         } else {
             lastMessage = String(localized: "Nothing new to import.")
         }
+    }
+
+    /// A book opens in audiobooks; every other link lands where it did.
+    private func landing(for link: PlayerDeepLink) -> ClioRoute {
+        if case .podcast(let feed) = link, podcasts.library.subscription(feed)?.isBook == true { return .audiobooks }
+        return Self.route(for: link)
     }
 
     private static func route(for link: PlayerDeepLink) -> ClioRoute {

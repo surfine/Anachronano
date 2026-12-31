@@ -210,6 +210,15 @@ struct ClioPodcastsView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             rows(books, prefix: "book")
+        } else if booksOnly {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(String(localized: "No audiobooks yet"))
+                    .font(ClioType.row22())
+                    .clioOnLight(.glow)
+                Text(String(localized: "Import an .m4b or an audiobook file in Settings."))
+                    .font(ClioType.note13())
+                    .clioOnLight(.glow)
+            }
         }
     }
 
